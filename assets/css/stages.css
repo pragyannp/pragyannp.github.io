@@ -1,0 +1,49 @@
+/* stages.css: the stages of a project, one at a time (assets/js/stages.js moves them).
+   Only a page that shows them this way loads this file. The heading and the circle stay; the stage beside the circle slides.
+   Two measures follow the window, so that everything from the heading to the dots fits it without scrolling: the font size of .show, and --air, the space above and below things.
+   The space above the heading is the same as in every other section (site.css). */
+:root { --air: clamp(10px, 5.6vh - 23px, 38px); } .part-lifecycle:has(.show) { padding-bottom: calc(1.2 * var(--air)); }
+.show { position: relative; display: grid; grid-template-columns: 15em minmax(0, 1fr); gap: calc(1.1 * var(--air)) 2.3em; align-items: start; font-size: max(15.5px, min(1.25vw, 8.6px + 1.15vh, 1.16rem)); line-height: 1.55; }
+/* one line, as large as fits: --n is the number of letters */
+.show > h2 { grid-column: 1 / -1; font-size: max(1.95rem, min((100vw - 2 * var(--side) - 18px) / var(--n) / .47, var(--wide) / var(--n) / .47, 8vh - 14px)); }
+.show-lead > .prose { max-width: 84ch; margin-bottom: var(--air); }
+
+/* the circle: each number is a button, and the arc to the next one fills as the time passes. It keeps its place beside the stage; if it followed the reader, the names would run over Pause */
+.show .ring { position: static; } .show .ring svg { display: block; width: 13em; max-width: none; margin: -.6em 0 0 -1.05em; } .show .ring ol { margin-top: -.3em; } .show .ring li a { padding: .36em 0; }
+.show .stop { cursor: pointer; } .show .stop:not(.on):hover circle { fill: var(--sun); }
+.arc.run { stroke: var(--blue-ink); stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: 1; } .arc.back.run { stroke: var(--red-mark); }
+
+/* the window: every stage in the same place, as tall as the tallest, so nothing below it moves when a stage slides (a phone follows the height of each stage) */
+.show .stages { display: grid; overflow: hidden; overflow: clip; margin-top: -10px; padding-top: 10px; box-sizing: content-box; touch-action: pan-y pinch-zoom; }
+.show .stage { grid-area: 1 / 1; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: var(--air); visibility: hidden; } .show .stage.on, .show .stage.off { visibility: visible; }
+/* The words alone decide how tall the top is, so the boxes always follow right under them. The drawing takes the room that "You get" leaves beside the words. */
+.stage-top { position: relative; min-height: 10em; display: grid; grid-template: "head mini" auto "text mini" 1fr "text hand" auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 2.8em; }
+.show .stage-head { grid-area: head; gap: .8em; margin-bottom: calc(.7 * var(--air)); } .show .stage-head .n { font-size: 3.1em; } .show .stage-head h3 { font-size: 1.55em; } .show .ask { font-size: 1.06em; line-height: 1.4; margin-top: .3em; text-wrap: balance; }
+.stage-top > .prose { grid-area: text; } .show .mini { font-size: 15px; contain: layout paint; } .show [data-play='dag'] { font-size: 16px; } .show [data-play='choice'], .show [data-play='loss'] { font-size: 17px; } .stage-top > .mini { position: absolute; grid-area: mini; inset: 0; height: 100%; } .show .hand { grid-area: hand; margin-top: calc(.55 * var(--air)); font-size: .97em; line-height: 1.5; }
+.show .stage-eq, .show .sides { margin-top: 0; } .show .stage-eq { display: flex; flex-wrap: wrap; align-items: center; gap: calc(.45 * var(--air)) 3em; padding: calc(.8 * var(--air)) 1.6em; } .show .stage-eq .eq { margin: 0; font-size: 1.02em; } .show .stage-eq .where { flex: 1 0 100%; margin-top: 0; }
+.show .sides > div { padding: calc(.75 * var(--air)) 1.5em; } .show .sides h4 { font-size: 1.14em; } .show .sides p { font-size: .96em; line-height: 1.5; margin-top: .3em; } .show .sides .eq { font-size: .97em; margin-top: .5em; padding-block: .2em; }
+.show .where { font-size: .82em; line-height: 1.5; margin-top: calc(.5 * var(--air)); padding-top: calc(.45 * var(--air)); } .show .sides .where p { font-size: inherit; margin: 0; }
+.show .halo { stroke: var(--bg, #fff); } .show .two { display: grid; grid-template: minmax(0, 1fr) / 1fr 1fr; gap: 1.5em; font-size: 16.5px; } .two svg { width: 100%; height: 100%; }
+
+/* the dots: very small, white for the stage on show and grey for the others; around each a clear border catches the click */
+.nums { --dull: #98948c; display: flex; justify-content: center; align-items: center; gap: 14px; height: 1em; margin-top: calc(.8 * var(--air)); }
+.nums [data-to] { position: relative; flex: none; width: 6px; height: 6px; margin: 0 2px; padding: 0; border: 0; border-radius: 50%; background: var(--dull); cursor: pointer; } .nums [data-to]::after { content: ''; position: absolute; inset: calc(50% - 21px) calc(50% - 12px); }
+.nums [data-to]:hover { background: var(--ink-2); } .nums .on, .nums .on:hover { width: 10px; height: 10px; margin: 0; background: #fff; border: 1px solid var(--dull); } /* on pale yellow, white needs its thin edge to be seen */
+.nums .redo { position: absolute; left: 0; bottom: .5em; transform: translateY(50%); min-width: 6em; padding: .6em 1.2em; font-size: .92em; }
+@keyframes blink { 50% { opacity: .35; } } /* only the transparency, which costs the computer next to nothing */
+.going .stop.on { animation: blink 1.5s ease-in-out infinite; }
+
+/* smaller screens: the circle and the names stand above the stage, and the dots stay in reach */
+@media (max-width: 1180px) {
+  :root { --air: 20px; } .show { grid-template-columns: minmax(0, 1fr); font-size: 1.03rem; }
+  .show .ring { display: grid; grid-template-columns: 10.5em auto; gap: 1.2em; align-items: center; } .show .ring svg { width: 100%; margin: 0; } .show .ring ol { margin: 0; } .show .ring li a { padding: .2em 0; font-size: .96em; }
+  .show .sides > div { padding-inline: 1.2em; } .show .sides .eq { font-size: .87em; }
+  .nums { position: sticky; bottom: 0; z-index: 3; min-height: 62px; margin-top: 8px; background: var(--bg); } .nums .redo { bottom: 50%; min-height: 40px; }
+}
+@media (max-width: 680px) { .show .stages { height: var(--tall, auto); transition: height .5s; } .show .stage { align-self: start; } .stage-top { display: flex; flex-direction: column; } .stage-top > .mini { position: static; height: auto; margin-bottom: 1em; } .two svg { height: auto; } .show .ring { grid-template-columns: 8em minmax(0, 1fr); } }
+@media (max-width: 560px) { .show .stages, .nums { margin-inline: calc(var(--side) * -1); } .show .stage, .nums { padding-inline: var(--side); } .show .sides, .show .stage-eq { margin-inline: calc(var(--side) * -1); } .show .sides > div, .show .stage-eq { padding-inline: var(--side); } .show .two { grid-template: none / minmax(0, 1fr); gap: 14px; font-size: 11.5px; } .nums { justify-content: flex-end; } .nums .redo { left: var(--side); } }
+
+/* with no scripts, and on paper, every stage is simply there, one below the other */
+@media (scripting: none) { .show .stages { display: block; height: auto; } .show .stage { visibility: visible; } .show .stage + .stage { margin-top: 48px; } .nums { display: none; } }
+@media print { .show .stages { display: block; height: auto; } .show .stage { visibility: visible; } .show .stage + .stage { margin-top: 24px; } .nums { display: none; } }
+@media (prefers-reduced-motion: reduce) { .going .stop.on { animation: none; } }
