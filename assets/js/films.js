@@ -171,4 +171,28 @@
       F.names(ctx, Q, w, h, span(t, 6, 7), w < 480 ? 7 : 14, w < 480 ? 11.5 : 13);
     };
   });
+
+  // First the evals of the project (reports/evals.csv), one after the other, and then the plan of the A/B test: a crowd is divided at random and compared after eight weeks
+  show('release', 8.2, function () {
+    var evals = [['Better than the popular list', '+14.2 points'], ['The encoder-decoder adds to it', '+5.6 points'], ['The highest chances are kept', '2.0 points off'], ['Short and long histories gain', '+8.2 points'], ['No film crowds out the others', '5.0% of lists'], ['Still better with that limit', '+10.4 points'], ['Questions help new members', '−0.5 points']];
+    var seed = 23, u = function () { seed = seed * 48271 % 2147483647; return seed / 2147483647; }, crowd = [], n = 64, i; for (i = 0; i < n; i++) crowd.push([u(), u(), u()]);
+    crowd.map(function (c, k) { return [c[2], k]; }).sort(function (a, b) { return a[0] - b[0]; }).forEach(function (c, place) { crowd[c[1]].push(place < n / 2 ? 0 : 1, place % (n / 2)); }); // drawn at random: one half goes to A, the other to B
+    return function (ctx, w, h, t) {
+      var slim = w < 460, px = slim ? 12.5 : 14.5, line = Math.min(30, (h * 0.5) / 7), top = line * 0.6;
+      evals.forEach(function (e, k) {
+        var v = span(t, 0.38 * k, 0.38 * k + 0.35), y = top + line * k, no = k === 6; ctx.globalAlpha = 0.25 + 0.75 * v; K.dot(ctx, 9, y, 8 * (0.5 + 0.5 * v), no ? C.redMark : C.greenMark);
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); if (no) { ctx.moveTo(6, y - 3); ctx.lineTo(12, y + 3); ctx.moveTo(12, y - 3); ctx.lineTo(6, y + 3); } else { ctx.moveTo(5.2, y + 0.2); ctx.lineTo(8, y + 3); ctx.lineTo(12.8, y - 3); } ctx.globalAlpha = v; ctx.stroke(); ctx.globalAlpha = 0.25 + 0.75 * v;
+        K.text(ctx, e[0], 26, y + 0.5, { size: px, weight: 600, base: 'middle', color: C.ink }); K.text(ctx, e[1], w, y + 0.5, { size: px, weight: 700, base: 'middle', align: 'right', color: no ? C.redInk : C.ink }); ctx.globalAlpha = 1;
+      });
+      var y1 = top + line * 7 + 12, low = h - 48, cols = 8, rows = 4, half = w / 2, pad = 10, gx = (half - 2 * pad - 24) / (cols - 1), y2 = y1 + 40, gy = Math.min(38, (low - 26 - y2) / (rows - 1)), go = span(t, 3.9, 5.4), said = span(t, 4.9, 5.5);
+      ['A keeps the popular list', 'B gets their own ten'].forEach(function (s, g) { ctx.globalAlpha = said; K.text(ctx, slim ? s.replace('keeps the', 'the').replace('gets their', 'their') : s, half * g + pad + (g ? 12 : 0), y1 + 14, { size: px, weight: 700, color: g ? C.redInk : C.blueInk }); ctx.globalAlpha = 1; });
+      crowd.forEach(function (c, k) {
+        var v = span(t, 2.9 + 0.008 * k, 3.3 + 0.008 * k), x0 = w * (0.28 + 0.44 * c[0]), z0 = y2 + (rows - 1) * gy * c[1], g = c[3], at = c[4], x = half * g + pad + (g ? 12 : 0) + 6 + gx * (at % cols), z = y2 + gy * Math.floor(at / cols); if (!v) return;
+        ctx.globalAlpha = v; K.dot(ctx, x0 + (x - x0) * go, z0 + (z - z0) * go, slim ? 5 : 8, go < 0.5 ? C.greyMark : g ? C.redMark : C.blueMark, '#fff', 1.2); ctx.globalAlpha = 1;
+      });
+      var a = span(t, 5.4, 5.8), run = K.clamp((t - 5.7) / 1.9, 0, 1), x9 = w - 12, yb = h - 27; if (!a) return; ctx.globalAlpha = a; ctx.lineWidth = 3; ctx.strokeStyle = C.greyMark; ctx.beginPath(); ctx.moveTo(10, yb); ctx.lineTo(x9, yb); ctx.stroke(); ctx.strokeStyle = C.ink; ctx.beginPath(); ctx.moveTo(10, yb); ctx.lineTo(10 + (x9 - 10) * run, yb); ctx.stroke();
+      for (i = 0; i <= 8; i++) K.dot(ctx, 10 + (x9 - 10) * i / 8, yb, i === 8 ? 8 : 4, run >= i / 8 ? (i === 8 ? C.sun : C.ink) : '#fff', run >= i / 8 ? C.ink : C.greyMark, 2);
+      K.text(ctx, 'Eight weeks', 4, h - 5, { size: px - 1, weight: 600 }); ctx.globalAlpha = span(t, 7.4, 7.9); K.text(ctx, 'and only here the result is read', w, h - 5, { size: px - 1, weight: 700, align: 'right', color: C.ink }); ctx.globalAlpha = 1;
+    };
+  });
 })();
