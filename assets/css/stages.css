@@ -5,7 +5,7 @@
 :root { --air: clamp(10px, 5.6vh - 23px, 38px); } .part-lifecycle:has(.show) { padding-bottom: calc(1.2 * var(--air)); }
 .show { position: relative; display: grid; grid-template-columns: 15em minmax(0, 1fr); gap: calc(1.1 * var(--air)) 2.3em; align-items: start; font-size: max(15.5px, min(1.25vw, 8.6px + 1.15vh, 1.16rem)); line-height: 1.55; }
 /* one line, as large as fits: --n is the number of letters */
-.show > h2 { grid-column: 1 / -1; font-size: max(1.95rem, min((100vw - 2 * var(--side) - 18px) / var(--n) / .47, var(--wide) / var(--n) / .47, 8vh - 14px)); }
+.show > h2 { grid-column: 1 / -1; font-size: max(var(--least, 1.95rem), min((100vw - 2 * var(--side) - 18px) / var(--n) / .47, var(--wide) / var(--n) / .47, 8vh - 14px)); }
 .show-lead > .prose { max-width: 84ch; margin-bottom: var(--air); }
 
 /* the circle: each number is a button, and the arc to the next one fills as the time passes. It keeps its place beside the stage; if it followed the reader, the names would run over Pause */
@@ -40,6 +40,7 @@
   .show .sides > div { padding-inline: 1.2em; } .show .sides .eq { font-size: .87em; }
   .nums { position: sticky; bottom: 0; z-index: 3; min-height: 62px; margin-top: 8px; background: var(--bg); } .nums .redo { bottom: 50%; min-height: 40px; }
 }
+@media (min-width: 681px) { .show { --least: 1.8rem; } } /* a tablet keeps the heading on one line */
 @media (max-width: 680px) { .show .stages { height: var(--tall, auto); transition: height .5s; } .show .stage { align-self: start; } .stage-top { display: flex; flex-direction: column; } .stage-top > .mini { position: static; height: auto; margin-bottom: 1em; } .two svg { height: auto; } .show .ring { grid-template-columns: 8em minmax(0, 1fr); } }
 @media (max-width: 560px) { .show .stages, .nums { margin-inline: calc(var(--side) * -1); } .show .stage, .nums { padding-inline: var(--side); } .show .sides, .show .stage-eq { margin-inline: calc(var(--side) * -1); } .show .sides > div, .show .stage-eq { padding-inline: var(--side); } .show .two { grid-template: none / minmax(0, 1fr); gap: 14px; font-size: 11.5px; } .nums { justify-content: flex-end; } .nums .redo { left: var(--side); } }
 
@@ -47,3 +48,38 @@
 @media (scripting: none) { .show .stages { display: block; height: auto; } .show .stage { visibility: visible; } .show .stage + .stage { margin-top: 48px; } .nums { display: none; } }
 @media print { .show .stages { display: block; height: auto; } .show .stage { visibility: visible; } .show .stage + .stage { margin-top: 24px; } .nums { display: none; } }
 @media (prefers-reduced-motion: reduce) { .going .stop.on { animation: none; } }
+
+/* ---------- the vertical slides (.down): the same clock, but every slide has its own colour, fills the width of the page and moves upwards ---------- */
+.part-slides { padding: 0; } .part-slides > .in { max-width: none; }
+.part.part-slides + .part.part { padding-top: var(--gap); } /* the slides have colours of their own, so the next section always keeps the space above its heading, also when it is white */
+.down.show { display: block; font-size: max(15.5px, min(1.25vw, 7.6px + 1.12vh, 1.14rem)); --air: clamp(10px, 4.4vh - 14px, 30px); }
+.down .stages { margin: 0; padding: 0; } .down .stage { display: grid; align-content: center; padding: calc(1.7 * var(--air)) var(--side) calc(1.1 * var(--air) + 50px); min-height: min(100vh, 830px); }
+.down .in { width: 100%; } .down h2 { font-size: max(1.8rem, min(3vw, 4.9vh, 2.9rem)); margin-bottom: calc(1.1 * var(--air)); }
+.down-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2em clamp(24px, 3.4vw, 60px); align-items: start; } .down-body.alone { grid-template-columns: minmax(0, 1fr); }
+.down .prose { max-width: 62ch; } .down .prose > * + * { margin-top: .7em; } .down .prose ul { padding-left: 1.1em; } .down .prose li + li { margin-top: .3em; }
+.show.down .stage-eq { display: block; background: #ffffffb8; margin-top: var(--air); padding: calc(.62 * var(--air)) 1.3em; } .show.down .stage-eq .eq { font-size: .98em; } .show.down .stage-eq .eq + .eq { margin-top: calc(.42 * var(--air)); }
+.down-pic { margin: 0; background: #fff; padding: calc(.9 * var(--air)) 1.5em; font-size: .97em; } .down-pic h3 { font-size: 1.08em; margin: 0 0 .5em; } .down-pic * + h3 { margin-top: 1.1em; } .down-pic .key { font-size: .88em; margin: .5em 0 0; }
+.show.down .where { margin-top: calc(.75 * var(--air)); }
+.down-pic svg { width: 100%; height: auto; max-height: min(58vh, 470px); font: 500 14px Archivo, 'Segoe UI', sans-serif; fill: var(--ink); } .down-pic .strong { font-weight: 700; font-size: 15px; } .down-pic .big { font-weight: 700; font-size: 19px; }
+.down-pic canvas { width: 100%; height: min(60vh, 520px); } .down-say { font-weight: 640; font-size: 1.08em; line-height: 1.2; margin-bottom: .5em; } .down-pic .dots { fill: none; stroke-width: 6.4; stroke-linecap: round; }
+.down-pic .bars { margin: 0; } .down-pic .bar-row { font-size: .95em; grid-template-columns: 11.6em minmax(0, 1fr); margin: .36em 0; } .down-pic .bar-row > div { height: 1.65em; }
+
+/* the bottom: Pause in the left corner, and the dots between two arrows. Nothing is behind them but the colour of the slide */
+.down .nums { --dull: #7d7a8c; position: absolute; z-index: 2; bottom: calc(.8 * var(--air)); left: max(var(--side), (100vw - var(--wide)) / 2); right: max(var(--side), (100vw - var(--wide)) / 2); height: 44px; margin: 0; background: none; }
+.down .nums .redo { bottom: 50%; } .step { flex: none; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; } .step svg { display: block; width: 10px; height: 18px; margin: auto; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; } .step:hover { color: var(--blue-ink); }
+
+/* the pictures build up once, when their slide has arrived. Without movement, or paused, they are simply finished */
+.down.going .stage.on .grow { animation: grow .8s cubic-bezier(.3, 0, .2, 1) calc(.8s + var(--i) * .32s) both; } @keyframes grow { from { max-width: 0; padding: 0; } to { max-width: 100%; } }
+.down.going .stage.on .rise-up { animation: rise-up .7s cubic-bezier(.3, 0, .2, 1) calc(.8s + var(--i) * .3s) both; transform-box: fill-box; transform-origin: 50% 100%; } @keyframes rise-up { from { transform: scaleY(0); } }
+.down.going .stage.on .fall { animation: fall .55s cubic-bezier(.5, 0, .8, 1) calc(.7s + var(--i) * .035s) both; } @keyframes fall { from { transform: translateY(-300px); opacity: 0; } 30% { opacity: 1; } }
+.down.going .stage.on .light { animation: light 1s ease calc(.8s + var(--i) * .5s) both; } @keyframes light { from { opacity: 0; } }
+.down.going .stage.on .late-in { animation: light .6s ease calc(1.4s + var(--i, 9) * .32s) both; }
+.down-pic .ride { transform: translateX(520px); } .down.going .stage.on .ride { animation: ride 5s linear .9s both; } @keyframes ride { 0%, 12% { transform: translateX(70px); animation-timing-function: ease-in-out; } 34%, 56% { transform: translateX(280px); animation-timing-function: ease-in-out; } 78%, 92% { transform: translateX(490px); } 100% { transform: translateX(520px); } }
+
+@media (max-width: 1180px) {
+  .down .stage { min-height: 0; align-content: start; padding-block: 44px 84px; }
+  .down .nums { position: sticky; inset: auto auto 0; min-height: 58px; margin: -58px 0 0; background: var(--bg); transition: background .85s; } .down .nums .redo { left: var(--side); } /* the slide's own colour, because its words pass behind */
+}
+@media (max-width: 860px) { .down-body { grid-template-columns: minmax(0, 1fr); } .down-pic { order: -1; } .down-pic canvas { height: 92vw; max-height: 60vh; } }
+@media (max-width: 680px) { .down .stages, .down .nums { margin-inline: 0; } .down .nums { gap: 9px; padding-inline: calc(var(--side) - 8px); } .step { width: 34px; } .down-pic, .show.down .stage-eq { margin-inline: calc(var(--side) * -1); padding-inline: var(--side); } .down-pic svg { max-height: none; } .show.down .stage-eq .eq { font-size: .87em; } }
+@media (max-width: 560px) { .down-pic .bar-row { grid-template-columns: minmax(0, 1fr); } .down-pic svg { font-size: 17px; } .down-pic .strong { font-size: 18px; } .down-pic .big { font-size: 22px; } }

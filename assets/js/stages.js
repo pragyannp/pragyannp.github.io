@@ -1,6 +1,6 @@
-/* stages.js: the stages of a project, one at a time.
-   They slide to the left by themselves, each after its own number of seconds and whatever the visitor does; only Pause stops them.
-   The circle, the names and the dots follow, and each can be clicked.
+/* stages.js: the stages of a project, one at a time, and the vertical slides (.down), which work the same way.
+   They slide to the left (or upwards) by themselves and whatever the visitor does; only Pause stops them. Each leaves 1.5 seconds after its picture
+   has finished moving, unless the editor gives it a number of seconds. The circle, the names and the dots follow, and each can be clicked, like the arrows.
    A drawing is played once when its stage arrives, and is finished before it leaves. It moves only the lines that are already in the page (engine/minis.js),
    never the words, and always ends as the picture that was sent. */
 (function () {
@@ -9,7 +9,7 @@
   var part = function (t, a, b) { t = (t - a) / (b - a); return t < 0 ? 0 : t > 1 ? 1 : t; }, ease = function (t) { return t * t * (3 - 2 * t); }, mix = function (a, b, t) { return a + (b - a) * t; };
   var list = function (n, q) { return [].slice.call(n.querySelectorAll(q)); };
   var put = function (n, name, v) { if (v === null) n.removeAttribute(name); else if (n.getAttribute(name) !== String(v)) n.setAttribute(name, v); };
-  var read = function (n) { return n.getAttribute('d').slice(1).split('L').map(function (p) { return p.split(' ').map(Number); }); };
+  var read = function (n) { return n.getAttribute('d').slice(1).split('L').map(function (p) { return p.split(/[ ,]/).map(Number); }); };
   var write = function (p) { return 'M' + p.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L'); };
 
   // Thin lines arrive one by one, the first ones slowly, and the bold line is always the average of those that are there
@@ -66,41 +66,100 @@
         var a = m[k - 1][1], b = m[k][1], c = m[k + 1][1], s = (a - c) / (2 * (a - 2 * b + c) || 1), x = (m[k][0] + s * (m[k + 1][0] - m[k][0])).toFixed(1), y = b.toFixed(1);
         put(low, 'cx', x); put(low, 'cy', y); put(drop, 'd', 'M' + x + ' ' + y + 'V242');
       });
+    },
+
+    // ---------- the delivery project ----------
+    // The promise grows longer and draws its cost as it goes, then rolls back to where the cost is lowest
+    promise: function (svg) {
+      var line = svg.querySelector('.cost'), drop = svg.querySelector('.drop'), dot = svg.querySelector('circle'), P = read(line), n = P.length - 1, home = Number(dot.getAttribute('cx')), far = P[n][0];
+      var high = function (x) { var i = 1; while (i < n && P[i][0] < x) i++; return mix(P[i - 1][1], P[i][1], part(x, P[i - 1][0], P[i][0])); };
+      return { len: 5.6, at: function (t) {
+        var u = ease(part(t, 0.2, 2.9)), r = Math.max(0, t - 3.1), x = r ? home + (far - home) * Math.exp(-1.5 * r) * Math.cos(3 * r) * (1 - part(r, 1.7, 2.5)) : mix(P[0][0], far, u), y = high(x);
+        put(line, 'd', write(r ? P : P.filter(function (q) { return q[0] < x; }).concat([[x, y]]))); put(dot, 'cx', x.toFixed(1)); put(dot, 'cy', y.toFixed(1)); put(drop, 'd', 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'V242');
+      } };
+    },
+    // The walker comes from t to v, then tries every step it can take from there, and each arrow grows behind it
+    turns: function (svg) {
+      var tips = list(svg, '.head-of'), me = svg.querySelector('.walker'), legs = list(svg, '.leg').map(function (n, i) { var p = read(n), d = Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]); return { n: n, a: p[0], b: p[1], u: [(p[1][0] - p[0][0]) / d, (p[1][1] - p[0][1]) / d], len: d, tip: tips[i] }; }), GO = 0.95, REST = 0.2;
+      return { len: 0.2 + legs.length * (GO + REST), at: function (t) { legs.forEach(function (l, i) {
+        var u = part(t, 0.2 + i * (GO + REST), 0.2 + i * (GO + REST) + GO), way = -26 + ease(u) * (l.len + 64), s = Math.max(0, Math.min(l.len, way - 11)), q = [l.a[0] + l.u[0] * s, l.a[1] + l.u[1] * s]; // from the middle of one hub to the middle of the other
+        put(l.n, 'visibility', s ? null : 'hidden'); put(l.tip, 'visibility', s ? null : 'hidden'); put(l.n, 'd', write([l.a, q])); put(l.tip, 'transform', 'translate(' + (q[0] - l.b[0]).toFixed(1) + ' ' + (q[1] - l.b[1]).toFixed(1) + ')');
+        if (u && u < 1 || !i && !u) { put(me, 'cx', (l.a[0] + l.u[0] * way).toFixed(1)); put(me, 'cy', (l.a[1] + l.u[1] * way).toFixed(1)); }
+      }); } };
+    },
+    // The look-alikes are found around both hubs, trucks run on the roads between them, and only then one runs on the road whose record is hidden
+    hidden: function (svg) {
+      var halo = list(svg, '.halo-of'), alike = list(svg, '.alike'), way = list(svg, '.way'), P = way.map(read), truck = list(svg, '.truck'), own = read(svg.querySelector('path:not(.way)')), full = [halo, alike].map(function (all) { return all.map(function (n) { return Number(n.getAttribute('r')); }); });
+      var ride = function (n, p, u) { put(n, 'cx', mix(p[0][0], p[1][0], u).toFixed(1)); put(n, 'cy', mix(p[0][1], p[1][1], u).toFixed(1)); put(n, 'visibility', u ? null : 'hidden'); };
+      return { len: 5.9, at: function (t) {
+        halo.forEach(function (n, i) { put(n, 'r', (full[0][i] * ease(part(t, 0.2, 1.2))).toFixed(1)); });
+        alike.forEach(function (n, i) { var u = part(t, 0.8 + 0.2 * (i % 3), 1.3 + 0.2 * (i % 3)); put(n, 'r', (full[1][i] * (ease(u) + 0.5 * Math.sin(3.1416 * u))).toFixed(1)); });
+        way.forEach(function (n, i) { var u = ease(part(t, 1.7 + 0.5 * i, 3 + 0.5 * i)), p = P[i]; put(n, 'd', write([p[0], [mix(p[0][0], p[1][0], u), mix(p[0][1], p[1][1], u)]])); ride(truck[i], p, u); });
+        ride(truck[3], own, ease(part(t, 4.2, 5.7)));
+      } };
+    },
+    // Every hub begins somewhere and moves to the place it learns. Then the close ones are joined, the closest with the thickest line
+    space: function (svg) {
+      var a = 17, u = function () { a = a * 48271 % 2147483647; return a / 2147483647; }, close = svg.querySelector('.close'), size = [Number(close.getAttribute('rx')), Number(close.getAttribute('ry'))], way = list(svg, '.way'), P = way.map(read), dots = list(svg, '.spot').map(function (n) { return { n: n, to: [Number(n.getAttribute('cx')), Number(n.getAttribute('cy')), Number(n.getAttribute('r'))], from: [16 + 388 * u(), 18 + 244 * u(), 4], at: 0.3 + 0.9 * u() }; });
+      return { len: 5.4, at: function (t) {
+        dots.forEach(function (d) { var v = ease(part(t, d.at, d.at + 1.9)); ['cx', 'cy', 'r'].forEach(function (k, i) { put(d.n, k, mix(d.from[i], d.to[i], v).toFixed(1)); }); });
+        var g = ease(part(t, 2.9, 3.7)); put(close, 'rx', (size[0] * g).toFixed(1)); put(close, 'ry', (size[1] * g).toFixed(1));
+        way.forEach(function (n, i) { var at = 3.4 + 1.3 * i / way.length, v = ease(part(t, at, at + 0.6)), p = P[i]; put(n, 'visibility', v ? null : 'hidden'); put(n, 'd', write([p[0], [mix(p[0][0], p[1][0], v), mix(p[0][1], p[1][1], v)]])); });
+      } };
+    },
+    // One truck after the other. The simulated line leaves the real one and rings the alarm where it crosses the limit
+    alarm: function (svg) {
+      var real = svg.querySelector('.real'), twice = svg.querySelector('.twice'), dot = svg.querySelector('circle'), A = read(real), B = read(twice), hit = Number(dot.getAttribute('cx')), R = Number(dot.getAttribute('r')), x0 = A[0][0], x1 = A[A.length - 1][0];
+      var upto = function (P, x) { var i = 1; while (i < P.length && P[i][0] <= x) i++; if (i >= P.length) return P; var v = part(x, P[i - 1][0], P[i][0]); return P.slice(0, i).concat([[mix(P[i - 1][0], P[i][0], v), mix(P[i - 1][1], P[i][1], v)]]); };
+      var RUN = 5, when = 0.2 + RUN * part(hit, x0, x1);
+      return { len: RUN + 0.4, at: function (t) {
+        var x = mix(x0, x1, part(t, 0.2, 0.2 + RUN)), u = part(t, when, when + 0.7); put(real, 'd', write(upto(A, x))); put(twice, 'visibility', x > B[0][0] ? null : 'hidden'); put(twice, 'd', write(upto(B, x)));
+        put(dot, 'r', (R * (ease(part(u, 0, 0.4)) + 0.9 * Math.sin(3.1416 * u))).toFixed(1));
+      } };
     }
   };
-  var MOVED = ['d', 'opacity', 'visibility', 'stroke-dasharray', 'marker-end', 'cx', 'cy'];
+  var MOVED = ['d', 'opacity', 'visibility', 'stroke-dasharray', 'marker-end', 'cx', 'cy', 'r', 'rx', 'ry', 'transform'], AFTER = 1.5, STILL = 8; // seconds: from the end of the picture to the next stage, and on a stage without one
 
   list(document, '.show').forEach(function (show) {
-    var box = show.querySelector('.stages'), button = show.querySelector('.redo'), now = 0, on = !calm, secs = 8, spent = 0, rest = 0, seen = false, from = null, film = null, loop = 0, steps = 0, last = 0, drawn = 0, arc = null, told = '';
+    var down = show.classList.contains('down'), axis = down ? 'translateY(' : 'translateX(', key = down ? 'slide' : 'stage'; // a page can have both
+    var box = show.querySelector('.stages'), button = show.querySelector('.redo'), bar = show.querySelector('.nums'), now = 0, on = !calm, secs = 0, spent = 0, rest = 0, seen = false, from = null, film = null, loop = 0, steps = 0, last = 0, drawn = 0, arc = null, told = '';
 
     // ---------- the drawing ----------
-    var finish = function () { if (film) film.was.forEach(function (w) { MOVED.forEach(function (a, i) { put(w[0], a, w[1][i]); }); }); film = null; };
+    var finish = function () { if (film && film.end) film.end(); if (film) film.was.forEach(function (w) { MOVED.forEach(function (a, i) { put(w[0], a, w[1][i]); }); }); film = null; };
     var play = function (stage, wait) {
-      finish(); var node = stage.querySelector('[data-play]'), make = node && FILMS[node.dataset.play]; if (calm || !make) return;
-      var was = list(node, 'path, circle').map(function (n) { return [n, MOVED.map(function (a) { return n.getAttribute(a); })]; });
-      try { film = make(node); film.was = was; film.t = -wait; film.rate = on ? Math.max(1, film.len / Math.max(1, secs - wait - 1.2)) : 1; film.at(0); } catch (e) { film = { was: was }; finish(); } // a drawing this file doesn't know stays still
+      finish(); var node = stage.querySelector('[data-play]'), make = node && (FILMS[node.dataset.play] || (window.PNP_FILMS || {})[node.dataset.play]); if (calm || !make) return;
+      var was = list(node, 'path, circle, ellipse').map(function (n) { return [n, MOVED.map(function (a) { return n.getAttribute(a); })]; });
+      try { film = make(node); film.was = was; film.t = -wait; if (!secs) secs = wait + film.len + AFTER; film.rate = on ? Math.max(1, film.len / Math.max(1, secs - wait - 1.2)) : 1; film.at(0); } catch (e) { film = { was: was }; finish(); } // a drawing this file doesn't know stays still
+    };
+
+    // How long a stage without a film stays: until its last bar or dot has arrived (stages.css), and a moment more
+    var own = function () { return Number((box.querySelector('.stage.on') || box).dataset.seconds) || 0; }; // the time set in the editor; 0 lets the picture decide
+    var measure = function () {
+      var s = box.querySelector('.stage.on'), end = 0; if (s && s.getAnimations) s.getAnimations({ subtree: true }).forEach(function (a) { var e = a.animationName ? a.effect.getComputedTiming().endTime : 0; if (e > end && e < Infinity) end = e; });
+      return end ? end / 1000 + AFTER : STILL;
     };
 
     // ---------- the stages ----------
     var mark = function () {
       list(show, '[data-to]').forEach(function (n) { var me = Number(n.dataset.to) === now; n.classList.toggle('on', me); if (n.closest('ol, .nums')) put(n, 'aria-current', me ? 'step' : null); });
+      if (down) bar.className = 'nums ' + (/on-\w+/.exec(list(box, '.stage')[now].className) || [''])[0]; // the bar takes the colour of its slide
       list(show, '.arc.run').forEach(function (n, i) { n.style.strokeDashoffset = ''; if (i === now) arc = n; });
     };
     var tall = function () { var s = box.querySelector('.stage.on'); if (s) box.style.setProperty('--tall', s.offsetHeight + 'px'); };
     // way: 1 to the left, -1 to the right, 0 without moving
     var turn = function (i, way) {
       var all = list(box, '.stage'), out = box.querySelector('.stage.on'), into = all[(i + all.length) % all.length]; if (!into) return;
-      now = all.indexOf(into); secs = Number(into.dataset.seconds) || 8; spent = 0; from = null; mark();
+      now = all.indexOf(into); spent = 0; from = null; mark();
       if (into !== out) {
         list(box, '.stage').forEach(function (s) { if (s.getAnimations) s.getAnimations().forEach(function (a) { a.cancel(); }); s.classList.remove('off', 'on'); }); into.classList.add('on'); tall();
         if (way && !calm && into.animate && out) {
           var how = { duration: 850, easing: 'cubic-bezier(.65, 0, .2, 1)' }; out.classList.add('off');
-          out.animate([{ transform: 'none' }, { transform: 'translateX(' + -way * 104 + '%)' }], how).onfinish = function () { out.classList.remove('off'); };
-          into.animate([{ transform: 'translateX(' + way * 104 + '%)' }, { transform: 'none' }], how);
+          out.animate([{ transform: 'none' }, { transform: axis + -way * (down ? 100 : 104) + '%)' }], how).onfinish = function () { out.classList.remove('off'); };
+          into.animate([{ transform: axis + way * (down ? 100 : 104) + '%)' }, { transform: 'none' }], how);
         }
-        try { history.replaceState(Object.assign({}, history.state, { stage: now }), ''); } catch (e) { /* not allowed here */ } // the way back leads to this stage
+        try { var place = {}; place[key] = now; history.replaceState(Object.assign({}, history.state, place), ''); } catch (e) { /* not allowed here */ } // the way back leads to this stage
       }
-      play(into, way ? 0.75 : 0.3); hurry();
+      secs = own(); play(into, way ? 0.75 : 0.3); hurry();
     };
     var choose = function (i, way) { // by hand
       rest = 0; turn(i, way || (i < now ? -1 : 1));
@@ -111,6 +170,7 @@
     var tick = function (t) {
       loop = 0; var dt = Math.min(0.25, Math.max(0, t - last) / 1000); last = t;
       if (film) { film.t += film.t < 0 ? dt : dt * film.rate; if (film.t >= film.len) finish(); else if (film.t > 0 && t - drawn > 12) { drawn = t; film.at(film.t); } } // a fast screen need not draw every time
+      if (on && !secs) secs = measure();
       if (on && performance.now() >= rest) { spent += dt / secs; if (spent >= 1) turn(now + 1, 1); else if (arc) arc.style.strokeDashoffset = (1 - spent).toFixed(2); }
       wake();
     };
@@ -124,11 +184,12 @@
     };
 
     show.addEventListener('click', function (e) {
-      var n = e.target.closest('[data-to]');
-      if (e.target.closest('.redo')) { on = !on; button.textContent = on ? 'Pause' : 'Play'; if (on) { rest = spent = 0; play(box.querySelector('.stage.on'), 0); } else finish(); hurry(); }
+      var n = e.target.closest('[data-to]'), step = e.target.closest('[data-step]');
+      if (e.target.closest('.redo')) { on = !on; button.textContent = on ? 'Pause' : 'Play'; if (on) { rest = spent = 0; secs = own(); play(box.querySelector('.stage.on'), 0); } else finish(); hurry(); }
+      else if (step) choose(now + Number(step.dataset.step), Number(step.dataset.step));
       else if (n && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); choose(Number(n.dataset.to)); }
     });
-    show.querySelector('.nums').addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); choose(now + d, d); var b = show.querySelector('.nums .on'); if (b) b.focus(); });
+    bar.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' || down && e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || down && e.key === 'ArrowUp' ? -1 : 0; if (!d) return; e.preventDefault(); choose(now + d, d); var b = bar.querySelector('.on'); if (b) b.focus(); });
     // a finger that sweeps sideways turns the stage, unless it moves a wide equation
     box.addEventListener('touchstart', function (e) { var q = e.target.closest('.eq'); from = e.touches.length === 1 && !(q && q.scrollWidth > q.clientWidth + 2) ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
     box.addEventListener('touchend', function (e) { if (!from) return; var x = e.changedTouches[0].clientX - from[0], y = e.changedTouches[0].clientY - from[1]; from = null; if (Math.abs(x) > 48 && Math.abs(x) > 1.6 * Math.abs(y)) choose(now + (x < 0 ? 1 : -1), x < 0 ? 1 : -1); }, { passive: true });
@@ -137,14 +198,17 @@
     if (window.ResizeObserver) { var size = new ResizeObserver(tall); list(box, '.stage').forEach(function (s) { size.observe(s); }); }
 
     button.hidden = false; button.textContent = on ? 'Pause' : 'Play';
-    var hash = function () { var s = /^#stage-\d+$/.test(location.hash) && box.querySelector(location.hash); return s ? list(box, '.stage').indexOf(s) : -1; };
+    var hash = function () { var s = /^#(stage|slide)-\d+$/.test(location.hash) && box.querySelector(location.hash); return s ? list(box, '.stage').indexOf(s) : -1; };
     window.addEventListener('hashchange', function () { if (hash() >= 0) choose(hash()); });
-    turn(hash() >= 0 ? hash() : (history.state && history.state.stage) || 0, 0);
+    turn(hash() >= 0 ? hash() : (history.state && history.state[key]) || 0, 0);
     // In sight means: some of the stage is between a fifth and seven tenths of the way down the screen. The browser says when, so until then nothing runs at all.
     // On a phone the stages differ in height, so there it stops once the next section fills more than a third of the screen, which would jump
     var phone = window.matchMedia('(max-width: 680px)'), eye = null, watch = function () {
       if (eye) eye.disconnect();
-      eye = new IntersectionObserver(function (all) { seen = all[all.length - 1].isIntersecting; wake(); }, { rootMargin: (phone.matches ? -65 : -20) + '% 0px -30% 0px' }); eye.observe(box);
+      eye = new IntersectionObserver(function (all) {
+        var was = seen; seen = all[all.length - 1].isIntersecting; if (seen && !was && on && !own()) { secs = spent = 0; play(box.querySelector('.stage.on'), 0.3); } // its picture begins when it is seen, and so does its time
+        wake();
+      }, { rootMargin: (phone.matches ? -65 : -20) + '% 0px -30% 0px' }); eye.observe(box);
     };
     if (window.IntersectionObserver) { watch(); if (phone.addEventListener) phone.addEventListener('change', watch); } else { seen = true; wake(); }
   });
