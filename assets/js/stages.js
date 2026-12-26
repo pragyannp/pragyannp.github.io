@@ -116,7 +116,47 @@
         var x = mix(x0, x1, part(t, 0.2, 0.2 + RUN)), u = part(t, when, when + 0.7); put(real, 'd', write(upto(A, x))); put(twice, 'visibility', x > B[0][0] ? null : 'hidden'); put(twice, 'd', write(upto(B, x)));
         put(dot, 'r', (R * (ease(part(u, 0, 0.4)) + 0.9 * Math.sin(3.1416 * u))).toFixed(1));
       } };
-    }
+    },
+
+    // ---------- the film recommendations ----------
+    // The curve is drawn film by film, and the dot returns to the few films that carry half of the ratings
+    crowded: function (svg) {
+      var line = svg.querySelector('.curve'), dot = svg.querySelector('circle'), P = read(line), n = P.length - 1, home = [Number(dot.getAttribute('cx')), Number(dot.getAttribute('cy'))];
+      var upto = function (x) { var i = 1; while (i < n && P[i][0] < x) i++; var v = part(x, P[i - 1][0], P[i][0]); return P.slice(0, i).concat([[mix(P[i - 1][0], P[i][0], v), mix(P[i - 1][1], P[i][1], v)]]); };
+      return { len: 5.2, at: function (t) {
+        var u = part(t, 0.2, 2.8), q = upto(mix(P[0][0], P[n][0], u * u)), back = ease(part(t, 3.1, 4.9)), e = back ? upto(mix(P[n][0], home[0], back)) : q, m = e[e.length - 1];
+        put(line, 'd', write(q)); put(dot, 'cx', m[0].toFixed(1)); put(dot, 'cy', m[1].toFixed(1));
+      } };
+    },
+    // Every member begins somewhere and moves to the position the encoder gives them. Then the segments show
+    bells: function (svg) {
+      var a = 23, u = function () { a = a * 48271 % 2147483647; return a / 2147483647; }, bell = list(svg, '.bell').map(function (n) { return [n, Number(n.getAttribute('rx')), Number(n.getAttribute('ry'))]; });
+      var dots = list(svg, '.spot').map(function (n) { return { n: n, to: [Number(n.getAttribute('cx')), Number(n.getAttribute('cy'))], from: [16 + 388 * u(), 16 + 248 * u()], at: 0.4 + 1.1 * u() }; });
+      return { len: 5, at: function (t) {
+        dots.forEach(function (d) { var v = ease(part(t, d.at, d.at + 2.2)); put(d.n, 'cx', mix(d.from[0], d.to[0], v).toFixed(1)); put(d.n, 'cy', mix(d.from[1], d.to[1], v).toFixed(1)); });
+        bell.forEach(function (b, i) { var v = ease(part(t, 2.7 + 0.15 * i, 3.5 + 0.15 * i)); put(b[0], 'rx', (b[1] * v).toFixed(1)); put(b[0], 'ry', (b[2] * v).toFixed(1)); });
+      } };
+    },
+    // Film B comes as close to film A as chance explains, leaves its outline there, and then comes closer
+    pair: function (svg) {
+      var real = svg.querySelector('.real'), chance = svg.querySelector('.chance'), end = Number(real.getAttribute('cx')), mid = Number(chance.getAttribute('cx'));
+      return { len: 5, at: function (t) {
+        var one = ease(part(t, 0.3, 1.9)), two = ease(part(t, 2.7, 4.5)); put(real, 'cx', (two ? mix(mid, end, two) : mix(mid + 34, mid, one)).toFixed(1)); put(chance, 'visibility', t > 2 ? null : 'hidden');
+      } };
+    },
+    // The ratings are there first. ALS then goes through the members and the films in turns, and every missing dot settles at its size
+    fill: function (svg) {
+      var miss = list(svg, '.miss').map(function (n) { return { n: n, r: Number(n.getAttribute('r')), x: Number(n.getAttribute('cx')), y: Number(n.getAttribute('cy')) }; }), have = list(svg, '.have').map(function (n) { return [n, Number(n.getAttribute('r')), Number(n.getAttribute('cx'))]; });
+      return { len: 5.6, at: function (t) {
+        have.forEach(function (h) { var at = 0.1 + h[2] / 700; put(h[0], 'r', (h[1] * ease(part(t, at, at + 0.5))).toFixed(1)); });
+        miss.forEach(function (m) {
+          var row = 1.2 + (m.y - 48) / 185 * 1.1, column = 2.7 + (m.x - 52) / 333 * 1.1, last = 4.2 + (m.y - 48) / 185 * 0.8, a = ease(part(t, row, row + 0.35)), b = ease(part(t, column, column + 0.35)), c = ease(part(t, last, last + 0.4));
+          put(m.n, 'r', mix(mix(0, 5, a), mix(mix(5, m.r, 0.6), m.r, c), b).toFixed(1));
+        });
+      } };
+    },
+    // Month by month. The model left alone falls to the alarm, and the one that has learnt again joins in
+    fresh: function (svg) { return FILMS.alarm(svg); }
   };
   var MOVED = ['d', 'opacity', 'visibility', 'stroke-dasharray', 'marker-end', 'cx', 'cy', 'r', 'rx', 'ry', 'transform'], AFTER = 1.5, STILL = 8; // seconds: from the end of the picture to the next stage, and on a stage without one
 
