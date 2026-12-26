@@ -1,0 +1,19 @@
+/* intro.css: the look of the first screen while it arrives (assets/js/intro.js). Only a page that uses it loads this file. */
+/* Nothing flashes up before the script takes over. If the script never comes, everything shows by itself. */
+.opening[data-words]:not(.ready) .opening-words > *, .opening[data-enter]:not(.ready) .opening-art { animation: there 0s 2.5s both; } @keyframes there { from { opacity: 0; } }
+.to-come { opacity: 0; }
+/* The "_" takes no room, so the lines break where they always do */
+.pen { position: absolute; font-style: normal; pointer-events: none; } .pen::before { content: '_'; }
+.pen.waits { animation: wink .45s steps(1) both; } @keyframes wink { 45% { opacity: 0; } 70% { opacity: 1; } }
+.pen.rests { animation: rests 1.3s linear both; } @keyframes rests { 0%, 24% { opacity: 1; } 25%, 49% { opacity: 0; } 50%, 74% { opacity: 1; } 100% { opacity: 0; } }
+/* The keys: a ghost a little below its place, which climbs and turns solid on the way */
+.ghost { opacity: 0; pointer-events: none; }
+.ghost.up { pointer-events: auto; animation: climb .9s calc(var(--i) * 75ms) both; } @keyframes climb { from { opacity: 0; transform: translateY(30px); animation-timing-function: cubic-bezier(.2, .55, .35, 1); } 50% { opacity: .38; } to { opacity: 1; transform: none; } }
+/* The picture */
+.opening-art.hidden > img { visibility: hidden; } .opening-art.slides { overflow: hidden; overflow: clip; } .opening-art.slides > img { animation: glide 1.3s cubic-bezier(.22, .7, .2, 1) both; } @keyframes glide { from { transform: translateX(100%); } }
+.folds { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.fold { position: absolute; top: 0; bottom: 0; animation: unfold .8s cubic-bezier(.3, .6, .25, 1) calc(var(--i) * .17s) both; } @keyframes unfold { from { transform: translateX(100%); } }
+.face { position: absolute; inset: 0; z-index: 1; overflow: hidden; } .fold .face img { position: absolute; top: 0; max-width: none; inset: auto; object-fit: cover; }
+.face::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to left, #24244a80, #24244a00 70%); animation: shade .9s ease-out calc(var(--i) * .17s + .1s) both; } @keyframes shade { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce), print, (scripting: none) { .opening .opening-words > *, .opening .opening-art { animation: none !important; } }
+@media print { .to-come, .ghost { opacity: 1; } .pen, .folds { display: none; } .opening-art.hidden > img { visibility: visible; } }
