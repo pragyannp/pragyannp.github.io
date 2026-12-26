@@ -1,4 +1,4 @@
-/* intro.js: how the first screen arrives. A "_" writes the heading and the text, the keys below them
+/* intro.js: how the first screen arrives, and the projects further down (at the end of this file). A "_" writes the heading and the text, the keys below them
    rise into place, and the picture comes in from the right. The whole page is there from the start
    and keeps its size; this only decides when each piece can be seen. It is chosen in the editor,
    in the opening section: data-words, data-seconds and data-enter. */
@@ -106,5 +106,29 @@
     // On a very slow connection the words have shown themselves already (intro.css). They are not taken away again.
     var shown = [].some.call(box.querySelectorAll('.opening-words > *, .opening-art'), function (n) { return n.getAnimations && n.getAnimations().some(function (a) { return a.animationName === 'there' && a.playState === 'finished'; }); });
     if (shown || CALM || FRAMED || RETURN || box.getBoundingClientRect().bottom < 60) box.classList.add('ready'); else play();
+  });
+
+  // The projects: each card waits a little below its place and rises softly, once, when the visitor reaches it.
+  // Cards that come into view together follow one another, from left to right. A card brings its picture with it.
+  var STEP = 0.13, RISE = 1.3; // seconds between two cards, and for the rise of one (intro.css)
+  function softly(wall) {
+    var cards = [].filter.call(wall.children, function (n) { return n.getBoundingClientRect().top > window.innerHeight * 0.92 || FRAMED; }), next = 0, line = Promise.resolve(), eye;
+    var done = function (n) { eye.unobserve(n); n.classList.remove('faint', 'come'); n.style.removeProperty('--wait'); if (!n.getAttribute('style')) n.removeAttribute('style'); };
+    var come = function (n) {
+      eye.unobserve(n); var img = n.querySelector('img'), go = function () {
+        if (!n.classList.contains('faint') || n.classList.contains('come')) return;
+        var now = performance.now() / 1000; next = Math.max(now, next + STEP); n.style.setProperty('--wait', (next - now).toFixed(2) + 's'); n.classList.add('come'); after((next - now + RISE) * 1000 + 120, function () { done(n); });
+      };
+      line = Promise.all([line, soon(img ? img.decode().catch(function () { /* its place stays empty, as before */ }) : Promise.resolve(), 900)]).then(go);
+    };
+    eye = new IntersectionObserver(function (seen) {
+      seen.filter(function (e) { return e.isIntersecting; }).sort(function (a, b) { var x = a.boundingClientRect, y = b.boundingClientRect; return Math.abs(x.top - y.top) > 60 ? x.top - y.top : x.left - y.left; }).forEach(function (e) { come(e.target); });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    cards.forEach(function (n) { n.classList.add('faint'); eye.observe(n); });
+    wall.addEventListener('focusin', function (e) { var n = e.target.closest('.faint'); if (n) done(n); });
+  }
+  document.querySelectorAll('.wall[data-enter]').forEach(function (wall) {
+    wall.addEventListener('enter', function () { if (wall.dataset.enter) softly(wall); });
+    if (!CALM && !FRAMED && !RETURN && window.IntersectionObserver) softly(wall);
   });
 })();

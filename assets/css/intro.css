@@ -1,4 +1,4 @@
-/* intro.css: the look of the first screen while it arrives (assets/js/intro.js). Only a page that uses it loads this file. */
+/* intro.css: the look of the first screen and of the projects while they arrive (assets/js/intro.js). Only a page that uses it loads this file. */
 /* Nothing flashes up before the script takes over. If the script never comes, everything shows by itself. */
 .opening[data-words]:not(.ready) .opening-words > *, .opening[data-enter]:not(.ready) .opening-art { animation: there 0s 2.5s both; } @keyframes there { from { opacity: 0; } }
 .to-come { opacity: 0; }
@@ -15,5 +15,7 @@
 .fold { position: absolute; top: 0; bottom: 0; animation: unfold .8s cubic-bezier(.3, .6, .25, 1) calc(var(--i) * .17s) both; } @keyframes unfold { from { transform: translateX(100%); } }
 .face { position: absolute; inset: 0; z-index: 1; overflow: hidden; } .fold .face img { position: absolute; top: 0; max-width: none; inset: auto; object-fit: cover; }
 .face::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to left, #24244a80, #24244a00 70%); animation: shade .9s ease-out calc(var(--i) * .17s + .1s) both; } @keyframes shade { to { opacity: 0; } }
+/* The projects: the same idea, softer. A short way up and a long, even fade */
+.faint { opacity: 0; pointer-events: none; } .faint.come { pointer-events: auto; animation: soft 1.3s var(--wait, 0s) cubic-bezier(.25, .5, .3, 1) both; } @keyframes soft { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce), print, (scripting: none) { .opening .opening-words > *, .opening .opening-art { animation: none !important; } }
-@media print { .to-come, .ghost { opacity: 1; } .pen, .folds { display: none; } .opening-art.hidden > img { visibility: visible; } }
+@media print { .to-come, .ghost, .faint { opacity: 1; } .pen, .folds { display: none; } .opening-art.hidden > img { visibility: visible; } }
