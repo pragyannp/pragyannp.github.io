@@ -195,7 +195,14 @@
     chain: function (svg) { return flow(svg, [384, 158], [0.3, 0.5, 0.7, 1.4, 1.6, 1.8, 1.4, 2.2, 2.9, 3.1]); },
     forget: function (svg) { return ranges(svg, 210); },
     badyears: function (svg) { return FILMS.years(svg); },
-    older: function (svg) { return FILMS.alarm(svg); }
+    older: function (svg) { return FILMS.alarm(svg); },
+
+    // ---------- the art valuation project ----------
+    saidyes: function (svg) { return piles(svg, 0.7, 0.9); },
+    samepurse: function (svg) { return flow(svg, [384, 138], [0.3, 0.7, 1.1, 2.0, 3.0]); },
+    rupeeknown: function (svg) { return ranges(svg, 210); },
+    possible: function (svg) { return crowd(svg); },
+    soldalarm: function (svg) { return ranges(svg, 210); }
   };
   var MOVED = ['d', 'opacity', 'visibility', 'stroke-dasharray', 'marker-end', 'cx', 'cy', 'r', 'rx', 'ry', 'transform'], AFTER = 1.5, STILL = 8; // seconds: from the end of the picture to the next stage, and on a stage without one
 

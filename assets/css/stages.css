@@ -71,6 +71,8 @@
 /* the pictures build up once, when their slide has arrived. Without movement, or paused, they are simply finished */
 .down.going .stage.on .grow { animation: grow .8s cubic-bezier(.3, 0, .2, 1) calc(.8s + var(--i) * .32s) both; } @keyframes grow { from { max-width: 0; padding: 0; } to { max-width: 100%; } }
 .down.going .stage.on .rise-up { animation: rise-up .7s cubic-bezier(.3, 0, .2, 1) calc(.8s + var(--i) * .3s) both; transform-box: fill-box; transform-origin: 50% 100%; } @keyframes rise-up { from { transform: scaleY(0); } }
+/* the same from the left */
+.down.going .stage.on .stretch { animation: stretch .8s cubic-bezier(.3, 0, .2, 1) calc(.8s + var(--i) * .3s) both; transform-box: fill-box; transform-origin: 0 50%; } @keyframes stretch { from { transform: scaleX(0); } }
 .down.going .stage.on .fall { animation: fall .55s cubic-bezier(.5, 0, .8, 1) calc(.7s + var(--i) * .035s) both; } @keyframes fall { from { transform: translateY(-300px); opacity: 0; } 30% { opacity: 1; } }
 .down.going .stage.on .light { animation: light 1s ease calc(.8s + var(--i) * .5s) both; } @keyframes light { from { opacity: 0; } }
 .down.going .stage.on .late-in { animation: light .6s ease calc(1.4s + var(--i, 9) * .32s) both; }
@@ -86,3 +88,5 @@
 /* the slides of the film recommendations: a line that is drawn from left to right, and groups with their films below the name */
 .down.going .stage.on .fl-draw { stroke-dasharray: 1; animation: fl-draw 1.7s cubic-bezier(.3, 0, .2, 1) calc(.8s + var(--i) * .6s) both; } @keyframes fl-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .down-pic .fl-groups .bar-row { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); margin: .42em 0; font-weight: 640; } .down-pic .fl-groups small { display: block; font-size: .86em; font-weight: 400; line-height: 1.3; color: var(--ink-2); } @media (max-width: 560px) { .down-pic .fl-groups .bar-row { grid-template-columns: minmax(0, 1fr); } }
+/* Ten slides or more on a phone: a narrower button and closer dots, so that the arrow keeps its distance */
+@media (max-width: 560px) { .down .nums:has(> :nth-child(13)) { gap: 6px; } .down .nums:has(> :nth-child(13)) .redo { min-width: 0; padding-inline: .8em; } }
