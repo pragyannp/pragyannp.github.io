@@ -99,4 +99,26 @@
     var seen = new IntersectionObserver(function (all) { all.forEach(function (e) { if (e.isIntersecting) show(e.target.dataset.i); }); }, { rootMargin: '-35% 0px -55% 0px' });
     stages.forEach(function (s) { seen.observe(s); });
   }
+
+  // A drawing on the picture of a project's card: it plays once when most of the picture is in view, and again when a mouse rests on it
+  document.querySelectorAll('[data-card]').forEach(function (n) {
+    if (!window.IntersectionObserver || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var home = n.closest('.work'), busy = false, play = function () { if (busy) return; busy = true; n.classList.remove('waits', 'plays'); void n.getBoundingClientRect(); n.classList.add('plays'); setTimeout(function () { busy = false; n.classList.remove('plays'); }, 8800); };
+    n.classList.add('waits'); var eye = new IntersectionObserver(function (seen) { if (!seen.some(function (e) { return e.isIntersecting; })) return; eye.disconnect(); setTimeout(play, home.classList.contains('faint') ? 1100 : 500); }, { threshold: 0.55 }); eye.observe(n);
+    home.addEventListener('mouseenter', function () { if (!n.classList.contains('waits')) play(); });
+  });
+
+  // An old film in place of a project's picture: it runs while it is in view, until the visitor stops it. Who asked for less movement or less data sees one picture of it first
+  document.querySelectorAll('[data-film]').forEach(function (v) {
+    var button = v.closest('.reel').querySelector('.hold'), seen = !window.IntersectionObserver, runs = !window.matchMedia('(prefers-reduced-motion: reduce)').matches && !(navigator.connection && navigator.connection.saveData);
+    var tell = function () { button.classList.toggle('off', !runs); button.setAttribute('aria-label', runs ? 'Pause the film' : 'Play the film'); };
+    var turn = function () {
+      if (!runs || !seen || document.hidden) return v.pause();
+      v.muted = true; var began = v.play(); // some phones refuse to start a film by themselves, for example to save the battery
+      if (began) began.catch(function (e) { if (e.name === 'NotAllowedError') { runs = false; tell(); } });
+    };
+    button.addEventListener('click', function () { runs = !runs; tell(); turn(); }); document.addEventListener('visibilitychange', turn);
+    if (window.IntersectionObserver) new IntersectionObserver(function (all) { seen = all[all.length - 1].intersectionRatio > .3; turn(); }, { threshold: [0, .3, .35] }).observe(v);
+    button.hidden = false; tell(); turn();
+  });
 })();

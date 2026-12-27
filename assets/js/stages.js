@@ -23,6 +23,17 @@
     } };
   }
 
+  // Bars that grow from the ground, one after the other
+  function piles(svg, step, take) {
+    var bar = list(svg, '.pile').map(function (n) { var d = n.getAttribute('d'), m = /V([\d.]+)H/.exec(d); return { n: n, d: d, at: m[0], top: Number(m[1]), low: Number(/ ([\d.]+)V/.exec(d)[1]) }; });
+    return { len: 0.3 + step * (bar.length - 1) + take + 0.2, at: function (t) { bar.forEach(function (b, i) { var u = ease(part(t, 0.3 + step * i, 0.3 + step * i + take)); put(b.n, 'd', b.d.replace(b.at, 'V' + mix(b.low, b.top, u).toFixed(1) + 'H')); }); } };
+  }
+  // Dots that travel from one line to their places, and a range that opens around each
+  function ranges(svg, from) {
+    var dot = list(svg, '.mean').map(function (n) { return [n, Number(n.getAttribute('cx'))]; }), wide = list(svg, '.span').map(function (n) { return [n, read(n)]; });
+    return { len: 5.2, at: function (t) { dot.forEach(function (d, i) { var at = 0.3 + 0.95 * i, u = ease(part(t, at, at + 0.9)), v = ease(part(t, at + 0.8, at + 1.5)), p = wide[i][1]; put(d[0], 'cx', mix(from, d[1], u).toFixed(1)); put(wide[i][0], 'visibility', v ? null : 'hidden'); put(wide[i][0], 'd', write([[mix(d[1], p[0][0], v), p[0][1]], [mix(d[1], p[1][0], v), p[1][1]]])); }); } };
+  }
+
   var FILMS = {
     // One red line tries every road through the tree and stays on the best
     tree: function (svg) {
@@ -156,7 +167,25 @@
       } };
     },
     // Month by month. The model left alone falls to the alarm, and the one that has learnt again joins in
-    fresh: function (svg) { return FILMS.alarm(svg); }
+    fresh: function (svg) { return FILMS.alarm(svg); },
+
+    // ---------- the insurance project ----------
+    // The piles grow one after the other, from the ground up
+    dearpast: function (svg) { return piles(svg, 0.85, 1.1); },
+    // One arrow after the other finds its circle, and at the end the value lights up
+    influence: function (svg) {
+      var arc = list(svg, '.arc').map(function (n) { return [n, read(n)]; }), gem = svg.querySelector('.gem'), full = 'translate(384 146) scale(1) translate(-384 -146)', due = [0.3, 0.6, 0.9, 1.5, 1.8, 1.8, 2.4, 2.8, 2.9];
+      return { len: 4.7, at: function (t) {
+        arc.forEach(function (a, i) { var u = ease(part(t, due[i], due[i] + 0.95)), p = a[1]; put(a[0], 'visibility', u ? null : 'hidden'); put(a[0], 'd', write([p[0], [mix(p[0][0], p[1][0], u), mix(p[0][1], p[1][1], u)]])); });
+        var g = part(t, 3.7, 4.5), s = 0.55 + 0.45 * ease(part(g, 0, 0.6)) + 0.22 * Math.sin(3.1416 * g); put(gem, 'transform', full.replace('scale(1)', 'scale(' + s.toFixed(3) + ')'));
+      } };
+    },
+    // Each estimate comes in from today's line, and its range opens around it
+    adds: function (svg) { return ranges(svg, 36); },
+    years: function (svg) {
+      var mark = svg.querySelector('.mark'), m = read(mark), p = piles(svg, 0.05, 0.8); return { len: 5.4, at: function (t) { p.at(t); var u = ease(part(t, 4.2, 5.2)); put(mark, 'visibility', u ? null : 'hidden'); put(mark, 'd', write([m[1], [m[0][0], mix(m[1][1], m[0][1], u)]].reverse())); } };
+    },
+    watched: function (svg) { return ranges(svg, 220); }
   };
   var MOVED = ['d', 'opacity', 'visibility', 'stroke-dasharray', 'marker-end', 'cx', 'cy', 'r', 'rx', 'ry', 'transform'], AFTER = 1.5, STILL = 8; // seconds: from the end of the picture to the next stage, and on a stage without one
 

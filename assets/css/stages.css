@@ -80,7 +80,7 @@
   .down .stage { min-height: 0; align-content: start; padding-block: 44px 84px; }
   .down .nums { position: sticky; inset: auto auto 0; min-height: 58px; margin: -58px 0 0; background: var(--bg); transition: background .85s; } .down .nums .redo { left: var(--side); } /* the slide's own colour, because its words pass behind */
 }
-@media (max-width: 860px) { .down-body { grid-template-columns: minmax(0, 1fr); } .down-pic { order: -1; } .down-pic canvas { height: 92vw; max-height: 60vh; } }
+@media (max-width: 860px) { .down-body { grid-template-columns: minmax(0, 1fr); } .down-pic { order: -1; } .down-pic canvas { height: 92vw; max-height: 60vh; } .down-pic [data-play='diagram'], .down-pic [data-play='card'] { height: 124vw; max-height: 74vh; } }
 @media (max-width: 680px) { .down .stages, .down .nums { margin-inline: 0; } .down .nums { gap: 9px; padding-inline: calc(var(--side) - 8px); } .step { width: 34px; } .down-pic, .show.down .stage-eq { margin-inline: calc(var(--side) * -1); padding-inline: var(--side); } .down-pic svg { max-height: none; } .show.down .stage-eq .eq { font-size: .87em; } }
 @media (max-width: 560px) { .down-pic .bar-row { grid-template-columns: minmax(0, 1fr); } .down-pic svg { font-size: 17px; } .down-pic .strong { font-size: 18px; } .down-pic .big { font-size: 22px; } }
 /* the slides of the film recommendations: a line that is drawn from left to right, and groups with their films below the name */
