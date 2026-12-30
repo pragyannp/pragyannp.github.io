@@ -1,4 +1,4 @@
-/* site.js: the menu with the drawers of the lab and the projects, the project filters, the ring that follows the stages, and the way back */
+/* site.js: the menu with the drawers of the lab and the projects, the project filters, the ring that follows the stages, the way back, and the CV button */
 (function () {
   'use strict';
   var bar = function () { document.documentElement.style.setProperty('--bar', (window.innerWidth - document.documentElement.clientWidth) + 'px'); };
@@ -38,6 +38,50 @@
     var was = window.scrollY, hide = function () { var y = window.scrollY; if (Math.abs(y - was) < 6) return; back.classList.toggle('away', y > was && y > 240 && y + window.innerHeight < document.documentElement.scrollHeight - 500); was = y; };
     window.addEventListener('scroll', hide, { passive: true }); back.addEventListener('focus', function () { back.classList.remove('away'); });
   }
+
+  // The CV button has three places on the home page, and it is one and the same button that glides between them: beside the
+  // picture at the top, at the bottom of the window in the middle while a visitor reads, and beside the last lines at the very end
+  var cv = document.querySelector('.get-cv');
+  if (cv) (function () {
+    var media = function (q) { return window.matchMedia(q); }, calm = media('(prefers-reduced-motion: reduce)'), narrow = media('(max-width: 680px)'), stacked = media('(max-width: 820px)');
+    var end = cv.parentNode, words = document.querySelector('main > .part-opening:first-child .opening-words'), dots = [].slice.call(document.querySelectorAll('.show .nums button')), start = null, at = '', was = window.scrollY, reading = false;
+    if (words) {
+      var row = words.querySelector('.buttons'); if (!row) { row = document.createElement('p'); row.className = 'buttons'; words.append(row); }
+      start = document.createElement('span'); start.className = 'cv-start'; row.append(start);
+    }
+    var move = function (frames, ms) { if (cv.animate && !calm.matches) cv.animate(frames, { duration: ms, easing: 'cubic-bezier(.3, 0, .2, 1)' }); };
+    // Both places stay open while the button is away, so nothing on the page moves
+    var room = function () { var r = cv.getBoundingClientRect(); [start, end].forEach(function (p) { if (p) { p.style.width = r.width + 'px'; p.style.height = r.height + 'px'; } }); };
+    // The dots of the stages stand in the middle too. While they are down there, the button floats beside them. This says how far
+    // from the middle, or -1 where there is no room for both
+    var beside = function (width, height) {
+      var half = cv.offsetWidth / 2 + 12, top = height - (narrow.matches ? 132 : 80), far = 0, hit = false;
+      dots.forEach(function (n) {
+        var r = n.getBoundingClientRect(); if (!r.width || r.bottom < top || r.top > height) return;
+        if (r.right > width / 2 - half && r.left < width / 2 + half) hit = true; far = Math.max(far, r.right);
+      });
+      if (!hit) return 0; var by = far + 28 + cv.offsetWidth / 2 - width / 2; return width / 2 + by + cv.offsetWidth / 2 > width - 20 ? -1 : by;
+    };
+    var look = function () {
+      var y = window.scrollY, width = document.documentElement.clientWidth, height = document.documentElement.clientHeight, by = 0, to = 'middle';
+      if (Math.abs(y - was) >= 6) { reading = narrow.matches && y > was && y > 240; was = y; } // on a phone it covers words, so it steps aside while a visitor reads on, like the way back
+      if (end.getBoundingClientRect().bottom <= height - 6) to = 'end';
+      // Beside the picture it leaves with the first turn of the wheel. Below the picture, on a phone, it waits there until the visitor has passed it
+      else if (start && (y <= 40 || (stacked.matches && start.getBoundingClientRect().bottom > 0))) to = 'start';
+      else { by = beside(width, height); if (by < 0) to = 'gone'; else if (by) to = 'beside ' + Math.round(by); }
+      var floats = to !== 'start' && to !== 'end', hide = floats && (to === 'gone' || reading);
+      if (to === at) { cv.classList.toggle('away', hide); return; }
+      var from = cv.getBoundingClientRect(), unseen = !at || cv.classList.contains('away') || from.bottom < 0 || (at === 'start' && start.matches('.ghost:not(.up)')), had = document.activeElement === cv; at = to;
+      if (cv.getAnimations) cv.getAnimations().forEach(function (a) { a.cancel(); });
+      var place = to === 'start' ? start : end; if (cv.parentNode !== place) { place.append(cv); if (had) cv.focus({ preventScroll: true }); }
+      cv.style.left = floats && by > 0 ? 2 * by + 'px' : ''; cv.classList.toggle('floats', floats); cv.classList.toggle('away', hide); if (hide) return;
+      if (unseen) { if (floats) move([{ opacity: 0 }, { opacity: 1 }], 600); return; }
+      var now = cv.getBoundingClientRect(), dx = from.left - now.left, dy = Math.min(from.top, window.innerHeight) - now.top;
+      move([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], Math.max(420, Math.min(700, Math.hypot(dx, dy) * 0.75)));
+    };
+    room(); look(); window.addEventListener('scroll', look, { passive: true }); ['resize', 'load'].forEach(function (n) { window.addEventListener(n, function () { room(); look(); }); });
+    cv.addEventListener('focus', function () { cv.classList.remove('away'); });
+  })();
 
   var menu = document.querySelector('.menu'), nav = document.getElementById('menu');
   if (menu) menu.addEventListener('click', function () { menu.setAttribute('aria-expanded', String(nav.classList.toggle('open'))); });
