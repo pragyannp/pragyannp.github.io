@@ -31,7 +31,7 @@
   // Dots that travel from one line to their places, and a range that opens around each
   function ranges(svg, from) {
     var dot = list(svg, '.mean').map(function (n) { return [n, Number(n.getAttribute('cx'))]; }), wide = list(svg, '.span').map(function (n) { return [n, read(n)]; });
-    return { len: 5.2, at: function (t) { dot.forEach(function (d, i) { var at = 0.3 + 0.95 * i, u = ease(part(t, at, at + 0.9)), v = ease(part(t, at + 0.8, at + 1.5)), p = wide[i][1]; put(d[0], 'cx', mix(from, d[1], u).toFixed(1)); put(wide[i][0], 'visibility', v ? null : 'hidden'); put(wide[i][0], 'd', write([[mix(d[1], p[0][0], v), p[0][1]], [mix(d[1], p[1][0], v), p[1][1]]])); }); } };
+    return { len: Math.max(5.2, 0.95 * dot.length + 1.4), at: function (t) { dot.forEach(function (d, i) { var at = 0.3 + 0.95 * i, u = ease(part(t, at, at + 0.9)), v = ease(part(t, at + 0.8, at + 1.5)), p = wide[i][1]; put(d[0], 'cx', mix(from, d[1], u).toFixed(1)); put(wide[i][0], 'visibility', v ? null : 'hidden'); put(wide[i][0], 'd', write([[mix(d[1], p[0][0], v), p[0][1]], [mix(d[1], p[1][0], v), p[1][1]]])); }); } };
   }
 
   // Arrows that find their circles one after the other, and a last shape that lights up at the end
@@ -197,12 +197,43 @@
     badyears: function (svg) { return FILMS.years(svg); },
     older: function (svg) { return FILMS.alarm(svg); },
 
+    // ---------- the EV charging project ----------
+    gridclock: function (svg) { return piles(svg, 0.12, 0.7); },
+    threeagents: function (svg) { return flow(svg, [385, 62], [0.3, 1.8, 2.7, 3.6, 4.4]); },
+    putoff: function (svg) { return piles(svg, 0.7, 0.9); },
+    otherdrivers: function (svg) { return ranges(svg, 60); },
+    switchback: function (svg) { return piles(svg, 0.075, 0.4); },
+
+    // ---------- the marketing mix project ----------
+    // Both lines start at today's price and open like a pair of scissors
+    twobeliefs: function (svg) { var L = [svg.querySelector('.real'), svg.querySelector('.twice')].map(function (n) { var p = read(n); return [n, p, p[(p.length - 1) / 2]]; }); return { len: 4.2, at: function (t) { L.forEach(function (l, i) { var u = Math.max(0.001, ease(part(t, 0.3 + 1.6 * i, 2 + 1.6 * i))), h = (l[1].length - 1) / 2, q = l[1].filter(function (_, k) { return Math.abs(k - h) <= u * h + 1e-6; }); put(l[0], 'visibility', q.length > 1 ? null : 'hidden'); put(l[0], 'd', write(q.length > 1 ? q : l[1])); }); } }; },
+    coinandprice: function (svg) { return flow(svg, [84, 246], [0.3, 0.7, 1.7, 2.9]); },
+    dealtstores: function (svg) { return FILMS.years(svg); },
+    marginrace: function (svg) { return piles(svg, 0.65, 0.9); },
+    // Every discount leaves its place of today and draws its way behind it
+    movedbudget: function (svg) { var span = list(svg, '.span'), P = span.map(read); return { len: 0.4 + 0.55 * P.length + 1.1, at: function (t) { list(svg, '.mean').forEach(function (n, i) { var u = ease(part(t, 0.3 + 0.55 * i, 1.3 + 0.55 * i)), x = mix(P[i][0][0], P[i][1][0], u); put(n, 'cx', x.toFixed(1)); put(n, 'visibility', u ? null : 'hidden'); put(span[i], 'visibility', u ? null : 'hidden'); put(span[i], 'd', write([P[i][0], [x, P[i][1][1]]])); }); } }; },
+
     // ---------- the art valuation project ----------
     saidyes: function (svg) { return piles(svg, 0.7, 0.9); },
     samepurse: function (svg) { return flow(svg, [384, 138], [0.3, 0.7, 1.1, 2.0, 3.0]); },
     rupeeknown: function (svg) { return ranges(svg, 210); },
     possible: function (svg) { return crowd(svg); },
-    soldalarm: function (svg) { return ranges(svg, 210); }
+    soldalarm: function (svg) { return ranges(svg, 210); },
+
+    // ---------- the emotion project ----------
+    threesaid: function (svg) { return flow(svg, [384, 138], [0.3, 0.6, 0.9, 1.8, 2.1, 2.4]); },
+    oldfriends: function (svg) { return piles(svg, 1.1, 1.1); },
+    threeknow: function (svg) { return piles(svg, 0.7, 0.9); },
+    cornersfound: function (svg) { return ranges(svg, 190); },
+    // Three dots leave their places and meet in one
+    onetable: function (svg) { var d = list(svg, '.mean').map(function (n) { return [n, Number(n.getAttribute('cx')), Number(n.getAttribute('cy'))]; }), arc = list(svg, '.arc').map(function (n) { return [n, read(n)]; }), gem = svg.querySelector('.gem'); return { len: 4.6, at: function (t) { d.forEach(function (x, i) { put(x[0], 'r', (9 * ease(part(t, 0.3 + 0.6 * i, 0.9 + 0.6 * i))).toFixed(2)); }); arc.forEach(function (x, i) { var u = ease(part(t, 2.2, 3.5)), p = x[1]; put(x[0], 'visibility', u ? null : 'hidden'); put(x[0], 'd', write([p[0], [mix(p[0][0], p[1][0], u), mix(p[0][1], p[1][1], u)]])); }); put(gem, 'r', (13 * ease(part(t, 3.4, 4.1))).toFixed(2)); } }; },
+
+    // ---------- the customer project ----------
+    tenths: function (svg) { return piles(svg, 0.3, 0.8); },
+    twoasked: function (svg) { return flow(svg, [384, 138], [0.3, 0.8, 0.8, 1.6, 1.6, 2.4]); },
+    whobought: function (svg) { return ranges(svg, 40); },
+    ladder: function (svg) { return ranges(svg, 156); },
+    narrowdoor: function (svg) { return FILMS.alarm(svg); }
   };
   var MOVED = ['d', 'opacity', 'visibility', 'stroke-dasharray', 'marker-end', 'cx', 'cy', 'r', 'rx', 'ry', 'transform'], AFTER = 1.5, STILL = 8; // seconds: from the end of the picture to the next stage, and on a stage without one
 
