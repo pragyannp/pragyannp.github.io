@@ -1,4 +1,4 @@
-/* site.js: the menu and the lab's drawer, the project filters, the ring that follows the stages, and the way back */
+/* site.js: the menu with the drawers of the lab and the projects, the project filters, the ring that follows the stages, and the way back */
 (function () {
   'use strict';
   var bar = function () { document.documentElement.style.setProperty('--bar', (window.innerWidth - document.documentElement.clientWidth) + 'px'); };
@@ -29,7 +29,6 @@
       window.addEventListener('popstate', function (e) { if (e.state && e.state.trail) here = e.state.trail; else { here = { step: here.step + 1, from: here.from, topic: here.topic }; keep(); } leave(); });
     } catch (e) { here = null; } // storage is switched off in this browser
   })();
-  if (here && here.topic) window.addEventListener('DOMContentLoaded', function () { var b = document.querySelector('.filters [data-topic="' + here.topic + '"]'); if (b) b.click(); });
   if (here && here.from) {
     var back = document.createElement('a'); back.className = 'way-back'; back.href = here.from.url; back.title = 'Return to the place you left';
     back.innerHTML = '<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M15 6H2M7 1 2 6l5 5"/></svg><span></span>'; back.lastChild.textContent = 'Back to ' + here.from.name.replace(/^The /, 'the ');
@@ -43,29 +42,45 @@
   var menu = document.querySelector('.menu'), nav = document.getElementById('menu');
   if (menu) menu.addEventListener('click', function () { menu.setAttribute('aria-expanded', String(nav.classList.toggle('open'))); });
 
-  // The lab's drawer opens when a mouse rests on it; the small arrow opens it for fingers and keyboards
-  var sub = document.querySelector('.has-sub');
-  if (sub) {
+  // The drawers of the lab and the projects open when a mouse rests on them; the small arrow opens them for fingers and keyboards. Only one is open at a time
+  var drawers = [];
+  document.querySelectorAll('.has-sub').forEach(function (sub) {
     var arrow = sub.querySelector('.sub');
-    var set = function (on) { sub.classList.toggle('open', on); arrow.setAttribute('aria-expanded', String(on)); };
+    var set = function (on) { if (on) drawers.forEach(function (d) { if (d !== set) d(false); }); sub.classList.toggle('open', on); arrow.setAttribute('aria-expanded', String(on)); };
+    drawers.push(set);
     arrow.addEventListener('click', function () { set(!sub.classList.contains('open')); });
     document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if (sub.classList.contains('open')) arrow.focus(); set(false); sub.classList.remove('over'); });
     // Asking the pointer itself, because some computers wrongly report that they can't hover
-    sub.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') sub.classList.add('over'); });
+    sub.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'mouse') return; if (window.innerWidth > 820) drawers.forEach(function (d) { if (d !== set) d(false); }); sub.classList.add('over'); });
     sub.addEventListener('pointerleave', function () { sub.classList.remove('over'); });
     sub.addEventListener('click', function (e) { if (e.target.closest('.mega a')) { set(false); sub.classList.remove('over'); } });
     document.addEventListener('click', function (e) { if (!sub.contains(e.target) && window.innerWidth > 820) set(false); });
     sub.addEventListener('focusout', function (e) { if (e.relatedTarget && !sub.contains(e.relatedTarget) && window.innerWidth > 820) set(false); });
-  }
+  });
 
   document.querySelectorAll('.filters').forEach(function (group) {
-    var wall = group.parentNode.querySelector('.wall');
-    group.addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return;
+    var wall = group.parentNode.querySelector('.wall'), none = group.parentNode.querySelector('.nobody'), lanes = [].slice.call(wall.querySelectorAll('.lane')), cards = [].slice.call(wall.querySelectorAll('.work')), home = cards.map(function (w) { return w.parentNode; });
+    // A card is only taken out of the page when it has to go elsewhere, because a film stops when it is moved
+    var put = function (lane, list) { list.forEach(function (w, i) { if (lane.children[i] !== w) lane.insertBefore(w, lane.children[i] || null); }); };
+    var choose = function (key) {
+      var b = [].filter.call(group.querySelectorAll('button'), function (x) { return x.dataset.group === key; })[0]; if (!b) return false;
       group.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      wall.querySelectorAll('.work').forEach(function (w) { w.hidden = !!b.dataset.topic && w.dataset.topics.split(' ').indexOf(b.dataset.topic) < 0; });
-      remember({ topic: b.dataset.topic });
-    });
+      var mine = cards.filter(function (w) { return !key || w.dataset.groups.split(' ').indexOf(key) >= 0; });
+      cards.forEach(function (w) { w.hidden = mine.indexOf(w) < 0; }); if (none) none.hidden = mine.length > 0;
+      if (!key) lanes.forEach(function (l) { put(l, cards.filter(function (w, i) { return home[i] === l; })); });
+      else { // the chosen ones are dealt out again, each to the shortest column, so that no column stays empty
+        var tall = lanes.map(function () { return 0; }), hands = lanes.map(function () { return []; }), size = new Map(mine.map(function (w) { return [w, w.offsetHeight]; }));
+        mine.sort(function (a, b) { return a.style.getPropertyValue('--n') - b.style.getPropertyValue('--n'); }).forEach(function (w) { var i = tall.indexOf(Math.min.apply(null, tall)); hands[i].push(w); tall[i] += size.get(w) || 1; });
+        lanes.forEach(function (l, i) { put(l, hands[i]); });
+      }
+      return true;
+    };
+    group.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b && choose(b.dataset.group)) remember({ topic: b.dataset.group }); });
+    // The menu leads to /projects/#hackathons. Whoever comes back finds the heading chosen last
+    var asked = function () { var key = ''; try { key = decodeURIComponent(location.hash.slice(1)); } catch (e) { /* not an address of ours */ } return key && choose(key) ? key : null; };
+    if (here && here.topic !== undefined) choose(here.topic); else { var first = asked(); if (first !== null) remember({ topic: first }); }
+    window.addEventListener('hashchange', function () { var key = asked(); if (key !== null) remember({ topic: key }); else if (!location.hash) choose((here && here.topic) || ''); });
+    document.addEventListener('click', function (e) { var a = e.target.closest('a[href*="#"]'); if (a && samePage(a.pathname, location.pathname) && a.hash === location.hash) { var key = asked(); if (key !== null) remember({ topic: key }); } }); // the same heading a second time
   });
 
   // A link to a folded experience opens it

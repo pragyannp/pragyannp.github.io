@@ -112,7 +112,7 @@
   // Cards that come into view together follow one another, from left to right. A card brings its picture with it.
   var STEP = 0.13, RISE = 1.3; // seconds between two cards, and for the rise of one (intro.css)
   function softly(wall) {
-    var cards = [].filter.call(wall.children, function (n) { return n.getBoundingClientRect().top > window.innerHeight * 0.92 || FRAMED; }), next = 0, line = Promise.resolve(), eye;
+    var cards = [].filter.call(wall.querySelectorAll('.work'), function (n) { return n.getBoundingClientRect().top > window.innerHeight * 0.92 || FRAMED; }), next = 0, line = Promise.resolve(), eye;
     var done = function (n) { eye.unobserve(n); n.classList.remove('faint', 'come'); n.style.removeProperty('--wait'); if (!n.getAttribute('style')) n.removeAttribute('style'); };
     var come = function (n) {
       eye.unobserve(n); var img = n.querySelector('img'), go = function () {
