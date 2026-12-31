@@ -204,6 +204,13 @@
     otherdrivers: function (svg) { return ranges(svg, 60); },
     switchback: function (svg) { return piles(svg, 0.075, 0.4); },
 
+    // ---------- the ETF project ----------
+    promisedearned: function (svg) { return piles(svg, 1.5, 1.4); },
+    closedexam: function (svg) { return flow(svg, [321, 196], [0.3, 1.3, 2.3, 3.3]); },
+    plantedfound: function (svg) { return piles(svg, 1, 1); },
+    signalgone: function (svg) { return FILMS.movedbudget(svg); },
+    alarmmonths: function (svg) { return FILMS.alarm(svg); },
+
     // ---------- the marketing mix project ----------
     // Both lines start at today's price and open like a pair of scissors
     twobeliefs: function (svg) { var L = [svg.querySelector('.real'), svg.querySelector('.twice')].map(function (n) { var p = read(n); return [n, p, p[(p.length - 1) / 2]]; }); return { len: 4.2, at: function (t) { L.forEach(function (l, i) { var u = Math.max(0.001, ease(part(t, 0.3 + 1.6 * i, 2 + 1.6 * i))), h = (l[1].length - 1) / 2, q = l[1].filter(function (_, k) { return Math.abs(k - h) <= u * h + 1e-6; }); put(l[0], 'visibility', q.length > 1 ? null : 'hidden'); put(l[0], 'd', write(q.length > 1 ? q : l[1])); }); } }; },
@@ -212,6 +219,13 @@
     marginrace: function (svg) { return piles(svg, 0.65, 0.9); },
     // Every discount leaves its place of today and draws its way behind it
     movedbudget: function (svg) { var span = list(svg, '.span'), P = span.map(read); return { len: 0.4 + 0.55 * P.length + 1.1, at: function (t) { list(svg, '.mean').forEach(function (n, i) { var u = ease(part(t, 0.3 + 0.55 * i, 1.3 + 0.55 * i)), x = mix(P[i][0][0], P[i][1][0], u); put(n, 'cx', x.toFixed(1)); put(n, 'visibility', u ? null : 'hidden'); put(span[i], 'visibility', u ? null : 'hidden'); put(span[i], 'd', write([P[i][0], [x, P[i][1][1]]])); }); } }; },
+
+    // ---------- the causal ledger: violence and health ----------
+    twogaps: function (svg) { return piles(svg, 0.9, 0.9); },
+    lifeorder: function (svg) { return flow(svg, [84, 234], [0.3, 1.2, 2.3, 3.4]); },
+    threeplacebos: function (svg) { return FILMS.movedbudget(svg); },
+    askedagain: function (svg) { return ranges(svg, 170); },
+    threealarms: function (svg) { return FILMS.movedbudget(svg); },
 
     // ---------- the art valuation project ----------
     saidyes: function (svg) { return piles(svg, 0.7, 0.9); },
