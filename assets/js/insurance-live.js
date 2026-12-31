@@ -88,7 +88,7 @@
     var bars = function (c, color, a) { ctx.fillStyle = color; ctx.globalAlpha = a; c.forEach(function (v, i) { var h = v / top * (low - 50); ctx.fillRect(x0 + i * bw + 0.5, low - h, bw - 1, h); }); ctx.globalAlpha = 1; }, now = goal.count.map(function (v, i) { return hill.count[i] + (v - hill.count[i]) * u; });
     bars(Y.count[0], '#f3b6a6', 0.95); bars(now, C.blueMark, 0.62); ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0, low); ctx.lineTo(x1, low); ctx.stroke(); for (var m = 25; m <= 55; m += W < 460 ? 10 : 5) K.text(ctx, m === 25 ? '€25 million' : String(m), X(m), H - 14, { size: 12.5, align: 'center' });
     var mark = function (v, y, t, color) { ctx.strokeStyle = C.ink; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(X(v), y + 7); ctx.lineTo(X(v), low); ctx.stroke(); var right = X(v) > W * 0.62; K.text(ctx, t, X(v) + (right ? 4 : -4), y, { size: px, weight: 700, align: right ? 'right' : 'left', color: color }); };
-    mark(B['simulated value at risk'] / 1e6, 16, 'Today: ' + million(B['simulated value at risk']), C.redInk); mark(hill.v + (N['simulated value at risk'] / 1e6 - hill.v) * u, 40, 'Desk: ' + million(N['simulated value at risk']), C.blueInk);
+    mark(B['simulated value at risk'] / 1e6, 16, 'Today ' + million(B['simulated value at risk']), C.redInk); mark(hill.v + (N['simulated value at risk'] / 1e6 - hill.v) * u, 40, 'Desk ' + million(N['simulated value at risk']), C.blueInk);
   });
   function slide2(t) { var d = was2 && t - was2 < 60 ? t - was2 : 16; was2 = t; went = Math.min(1, went + d / 700); hills.draw(); if (went < 1) requestAnimationFrame(slide2); else was2 = 0; }
   function book() {

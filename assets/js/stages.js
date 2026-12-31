@@ -204,12 +204,6 @@
     otherdrivers: function (svg) { return ranges(svg, 60); },
     switchback: function (svg) { return piles(svg, 0.075, 0.4); },
 
-    // ---------- the ETF project ----------
-    promisedearned: function (svg) { return piles(svg, 1.5, 1.4); },
-    closedexam: function (svg) { return flow(svg, [321, 196], [0.3, 1.3, 2.3, 3.3]); },
-    plantedfound: function (svg) { return piles(svg, 1, 1); },
-    signalgone: function (svg) { return FILMS.movedbudget(svg); },
-    alarmmonths: function (svg) { return FILMS.alarm(svg); },
 
     // ---------- the marketing mix project ----------
     // Both lines start at today's price and open like a pair of scissors

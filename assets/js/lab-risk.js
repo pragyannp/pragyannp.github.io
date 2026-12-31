@@ -70,13 +70,13 @@
 
     document.getElementById('l-var').textContent = lvl + ' Value-at-Risk, fat-tailed world';
     document.getElementById('s-var').textContent = pct(vT);
-    document.getElementById('s-var2').textContent = 'Gaussian world: ' + pct(vG) + ' (' + sign((vT / vG - 1) * 100) + ')';
+    document.getElementById('s-var2').textContent = 'Gaussian world ' + pct(vG) + ' (' + sign((vT / vG - 1) * 100) + ')';
     document.getElementById('l-es').textContent = lvl + ' expected shortfall, fat-tailed world';
     document.getElementById('s-es').textContent = pct(eT);
-    document.getElementById('s-es2').textContent = 'Gaussian world: ' + pct(eG) + ' (' + sign((eT / eG - 1) * 100) + ')';
+    document.getElementById('s-es2').textContent = 'Gaussian world ' + pct(eG) + ' (' + sign((eT / eG - 1) * 100) + ')';
     var yrT = sim.jointT / N * 252, yrG = sim.jointG / N * 252;
     document.getElementById('s-joint').textContent = yrT.toFixed(2);
-    document.getElementById('s-joint2').textContent = 'Gaussian world: ' + yrG.toFixed(2) + ' (both fall over 3 standard deviations)';
+    document.getElementById('s-joint2').textContent = 'Gaussian world ' + yrG.toFixed(2) + ' (both fall over 3 standard deviations)';
 
     // full distribution
     var sp = Math.sqrt(Math.pow(w() / 100 * S1, 2) + Math.pow((1 - w() / 100) * S2, 2) + 2 * rho() * (w() / 100) * (1 - w() / 100) * S1 * S2);

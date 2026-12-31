@@ -80,7 +80,7 @@
       if (x < 0 || x > YEARS) return null;
       var j = Math.round(x / (every * dt)), b = band[Math.min(j, band.length - 1)];
       var m = th + (r - th) * Math.exp(-k * b[0]);
-      return { html: 'Year ' + b[0].toFixed(1) + '<br>Expected rate <b>' + (m * 100).toFixed(2) + '%</b><br>90% of paths: ' + (b[1] * 100).toFixed(2) + '% to ' + (b[2] * 100).toFixed(2) + '%',
+      return { html: 'Year ' + b[0].toFixed(1) + '<br>Expected rate <b>' + (m * 100).toFixed(2) + '%</b><br>90% of paths ' + (b[1] * 100).toFixed(2) + '% to ' + (b[2] * 100).toFixed(2) + '%',
         x: f.sx(b[0]), y: f.sy(m * 100) };
     });
 
@@ -101,7 +101,7 @@
     P.hover(box2, f2, function (x) {
       if (x < 0.25 || x > Tmax) return null;
       var T = Math.round(x * 4) / 4, y = yieldAt(T, k, th, s, r) * 100;
-      return { html: T + '-year yield: <b>' + y.toFixed(2) + '%</b>', x: f2.sx(T), y: f2.sy(y) };
+      return { html: T + '-year yield <b>' + y.toFixed(2) + '%</b>', x: f2.sx(T), y: f2.sy(y) };
     });
     document.getElementById('t-curve').innerHTML = '<tr><th>Maturity</th><th>Yield</th><th>Bond price per $100</th></tr>' +
       [0.25, 0.5, 1, 2, 3, 5, 7, 10, 20, 30].map(function (T) {
