@@ -41,7 +41,7 @@
 
   // The CV button has three places on the home page, and it is one and the same button that glides between them: beside the
   // picture at the top, at the bottom of the window in the middle while a visitor reads, and beside the last lines at the very end
-  var cv = document.querySelector('.get-cv');
+  var cv = document.querySelector('.get-cv'), dog = document.querySelector('.dog');
   if (cv) (function () {
     var media = function (q) { return window.matchMedia(q); }, calm = media('(prefers-reduced-motion: reduce)'), narrow = media('(max-width: 680px)'), stacked = media('(max-width: 820px)');
     var end = cv.parentNode, words = document.querySelector('main > .part-opening:first-child .opening-words'), dots = [].slice.call(document.querySelectorAll('.show .nums button')), start = null, at = '', was = window.scrollY, reading = false;
@@ -60,7 +60,7 @@
         var r = n.getBoundingClientRect(); if (!r.width || r.bottom < top || r.top > height) return;
         if (r.right > width / 2 - half && r.left < width / 2 + half) hit = true; far = Math.max(far, r.right);
       });
-      if (!hit) return 0; var by = far + 28 + cv.offsetWidth / 2 - width / 2; return width / 2 + by + cv.offsetWidth / 2 > width - 20 ? -1 : by;
+      if (!hit) return 0; var by = far + 28 + cv.offsetWidth / 2 - width / 2; return width / 2 + by + cv.offsetWidth / 2 > width - 20 - (dog ? dog.offsetWidth : 0) ? -1 : by;
     };
     var look = function () {
       var y = window.scrollY, width = document.documentElement.clientWidth, height = document.documentElement.clientHeight, by = 0, to = 'middle';

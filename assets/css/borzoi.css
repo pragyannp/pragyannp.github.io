@@ -1,0 +1,20 @@
+/* borzoi.css: the borzoi in the corner. Only pages that show it load this file. What it does stands in assets/js/borzoi.js.
+   Its picture, sentence and size come from the Borzoi screen of the editor. The page passes them on as --tall and --small (pixels),
+   --ratio (width by height of the picture), and --x and --y (where its words begin on the picture, from 0 to 1). */
+/* Patrick Hand, copyright (c) 2010-2012 Patrick Wagesreiter, under the SIL Open Font License 1.1, https://openfontlicense.org */
+@font-face { font-family: 'Patrick Hand'; font-display: swap; src: url(../fonts/patrick-hand-latin.woff2) format('woff2'); }
+/* As tall as chosen where the margin beside the text is empty, smaller on a small laptop */
+.has-dog { --h: clamp(min(var(--tall) * .62px, 120px / var(--ratio)), min((50vw - 690px) / var(--ratio), var(--tall) * .1055vh), var(--tall) * 1px); --dog: calc(var(--h) * var(--ratio)); }
+.dog { position: fixed; right: clamp(4px, 50vw - 700px, 20px); bottom: 0; z-index: 8; width: var(--dog); pointer-events: none; transition: transform .25s, visibility 0s; } .dog.away { transform: translateY(110%); visibility: hidden; transition: transform .25s, visibility 0s .25s; }
+.dog button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: default; }
+.dog img { width: 100%; height: var(--h); pointer-events: auto; transform-origin: 50% 100%; transition: transform .16s; } .dog.says img { transform: scale(1.04); }
+.dog-says { position: absolute; right: calc((1 - var(--x)) * 100% + 28px); bottom: calc((1 - var(--y)) * 100% + 40px); width: max-content; max-width: min(318px, 100vw - var(--dog) * (1 - var(--x)) - 60px); padding: 15px 24px 17px 22px; border: 1px solid transparent; border-image: url(../borzoi/bubble.webp) 60 150 146 80 fill / 30px 75px 73px 40px / 12px 28px 40px 12px; color: #26262e; font: 400 1.42rem/1.24 'Patrick Hand', 'Segoe Print', 'Comic Sans MS', cursive; text-align: center; text-wrap: balance; }
+.dog-says { visibility: hidden; opacity: 0; transform: scale(.86); transform-origin: 100% 100%; transition: opacity .1s, transform .14s, visibility 0s .14s; } .dog.says .dog-says { pointer-events: auto; visibility: visible; opacity: 1; transform: none; transition: opacity .1s, transform .16s cubic-bezier(.3, 1.6, .6, 1), visibility 0s; }
+/* the mouse may walk from the dog to the bubble without losing it */
+.dog-says::after { content: ''; position: absolute; right: -34px; top: 0; bottom: -44px; width: 98px; }
+@media (scripting: none) { .dog:hover .dog-says, .dog:focus-within .dog-says { visibility: visible; opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .dog, .dog img, .dog .dog-says { transition: none !important; } .dog.says img { transform: none; } }
+/* At the end of a page the last lines leave it a place to sit */
+@media (max-width: 1460px) { .has-dog .foot { padding-right: max(var(--side), var(--dog) + 24px); } }
+@media (max-width: 680px) { .has-dog { --h: min(var(--small) * 1px, 34vw / var(--ratio)); } .has-dog .foot { padding-right: var(--side); padding-bottom: calc(var(--h) + 17px); } .has-dog:not(:has(.foot-end)) .way-back { max-width: calc(100vw - var(--side) - var(--dog) - 14px); } .dog-says { font-size: 1.28rem; } }
+@media print { .dog { display: none; } }
