@@ -1,4 +1,4 @@
-/* stages.js: the stages of a project, one at a time, and the vertical slides (.down), which work the same way.
+/* stages.js: the stages of a project, one at a time, the vertical slides (.down) and the flash cards (.cards), which work the same way.
    They slide to the left (or upwards) by themselves and whatever the visitor does; only Pause stops them. Each leaves 1.5 seconds after its picture
    has finished moving, unless the editor gives it a number of seconds. The circle, the names and the dots follow, and each can be clicked, like the arrows.
    A drawing is played once when its stage arrives, and is finished before it leaves. It moves only the lines that are already in the page (engine/minis.js),
@@ -241,12 +241,64 @@
     twoasked: function (svg) { return flow(svg, [384, 138], [0.3, 0.8, 0.8, 1.6, 1.6, 2.4]); },
     whobought: function (svg) { return ranges(svg, 40); },
     ladder: function (svg) { return ranges(svg, 156); },
-    narrowdoor: function (svg) { return FILMS.alarm(svg); }
+    narrowdoor: function (svg) { return FILMS.alarm(svg); },
+
+    // ---------- the six ideas on the home page (the numbers are those of engine/minis.js) ----------
+    // Somebody tries what the money allows, too little of one thing and then too much, and stays where happiness is highest
+    one: function (svg) {
+      var best = svg.querySelector('.best'), dot = svg.querySelector('circle'), X = function (v) { return 40 + v * 34; }, Y = function (v) { return 218 - v * 20.5; };
+      return { len: 3, at: function (t) {
+        var x = t < 1.65 ? mix(1.1, 6.7, ease(part(t, 0.15, 1.5))) : mix(6.7, 4.5, ease(part(t, 1.65, 2.8))), p = [], a, i;
+        for (i = 0; i < 70; i++) { a = 0.9 + i * 0.145; if (Y(x * (9 - x) / a) > 14 && X(a) < 404) p.push([X(a), Y(x * (9 - x) / a)]); }
+        put(best, 'd', write(p)); put(dot, 'cx', X(x).toFixed(1)); put(dot, 'cy', Y(9 - x).toFixed(1));
+      } };
+    },
+    // The belief begins as wide as before. Four tests come in, and each makes it narrower and moves it to the truth
+    doubt: function (svg) {
+      var line = svg.querySelector('.belief'), under = svg.querySelector('.under');
+      return { len: 3, at: function (t) {
+        var u = 0, i, p = []; for (i = 0; i < 4; i++) u += ease(part(t, 0.3 + 0.62 * i, 0.8 + 0.62 * i)) / 4;
+        var sure = mix(25, 177.8, u), m = (11 + (sure - 25) * 0.6727) / sure, high = mix(84, 160, u); for (i = 0; i <= 100; i++) p.push([30 + 3.66 * i, 214 - high * Math.exp(-0.5 * sure * (i / 100 - m) * (i / 100 - m))]);
+        put(line, 'd', write(p)); put(under, 'd', write(p) + 'L396 214L30 214Z');
+      } };
+    },
+    // Both keep the fee. Red earns more by a cut, then blue answers with a cut too, and nobody wants to leave that place
+    table: function (svg) {
+      var mark = svg.querySelector('.mark'); return { len: 2.9, at: function (t) { put(mark, 'transform', 'translate(' + (-112 * (1 - ease(part(t, 0.7, 1.25)))).toFixed(1) + ' ' + (-78 * (1 - ease(part(t, 1.9, 2.45)))).toFixed(1) + ')'); } };
+    },
+    // Everybody begins with a choice of their own and then looks at the neighbours, until the crowd has settled
+    crowd: function (svg) {
+      var dots = list(svg, 'path'), w = 34, h = 18, a = 8, u = function () { a = a * 48271 % 2147483647; return a / 2147483647; }, g = [], shots = [], n = 32, i, k, x, y, m, last = -1;
+      var keep = function () { shots.push([1, 0].map(function (v) { return g.map(function (b, j) { return b === v ? 'M' + (36 + j % w * 10.8).toFixed(1) + ' ' + (24 + Math.floor(j / w) * 10.8).toFixed(1) + 'h0' : ''; }).join(''); })); };
+      for (i = 0; i < w * h; i++) g.push(u() < 0.5 ? 1 : 0); keep();
+      for (k = 0; k < 26000; k++) { i = Math.floor(u() * w * h); x = i % w; y = (i - x) / w; m = g[y * w + (x + 1) % w] + g[y * w + (x + w - 1) % w] + g[(y + 1) % h * w + x] + g[(y + h - 1) % h * w + x]; g[i] = u() < 1 / (1 + Math.exp(-2.3 * (m - 2))) ? 1 : 0; if (k + 1 >= 26000 * Math.pow(shots.length / n, 2)) keep(); }
+      return { len: 3.1, at: function (t) { var f = Math.min(shots.length - 1, Math.round(n * part(t, 0.35, 3))); if (f !== last) { last = f; dots.forEach(function (d, j) { put(d, 'd', shots[f][j]); }); } } };
+    },
+    // Each period steps out of the one before it, moves on and changes its shape
+    moves: function (svg) {
+      var P = list(svg, 'path'), rows = [[0.26, 0.07, 92], [0.3, 0.075, 122], [0.4, 0.1, 152], [0.56, 0.1, 182], [0.7, 0.08, 212]];
+      return { len: 3.1, at: function (t) { rows.forEach(function (r, i) {
+        if (!i) return; var u = ease(part(t, 0.3 + 0.66 * (i - 1), 0.3 + 0.66 * i)), q = [0, 1, 2].map(function (k) { return mix(rows[i - 1][k], r[k], u); }), p = [], j; for (j = 0; j <= 80; j++) p.push([30 + 4.575 * j, q[2] - 66 * Math.exp(-0.5 * Math.pow((j / 80 - q[0]) / q[1], 2))]);
+        put(P[2 * i], 'visibility', u ? null : 'hidden'); put(P[2 * i + 1], 'visibility', u ? null : 'hidden'); put(P[2 * i], 'd', write(p) + 'L396 ' + q[2].toFixed(1) + 'L30 ' + q[2].toFixed(1) + 'Z'); put(P[2 * i + 1], 'd', write(p));
+      }); } };
+    },
+    // The errors add up day by day. The red field grows from the day of the change until the alarm
+    watch: function (svg) {
+      var sum = svg.querySelector('.sum'), late = svg.querySelector('.late'), dot = svg.querySelector('circle'), P = read(sum), n = P.length - 1, box = /M([\d.]+) ([\d.]+)H/.exec(late.getAttribute('d')), x0 = Number(box[1]), R = Number(dot.getAttribute('r'));
+      return { len: 3, at: function (t) {
+        var x = mix(P[0][0], P[n][0], part(t, 0.2, 2.4)), i = 1, v, u = part(t, 2.4, 2.95); while (i < n && P[i][0] <= x) i++; v = part(x, P[i - 1][0], P[i][0]);
+        put(sum, 'd', write(P.slice(0, i).concat([[x, mix(P[i - 1][1], P[i][1], v)]]))); put(late, 'visibility', x > x0 ? null : 'hidden'); put(late, 'd', 'M' + x0 + ' ' + box[2] + 'H' + x.toFixed(1) + 'V208H' + x0 + 'Z');
+        put(dot, 'r', (R * (ease(part(u, 0, 0.4)) + 0.9 * Math.sin(3.1416 * u))).toFixed(1));
+      } };
+    }
   };
   var MOVED = ['d', 'opacity', 'visibility', 'stroke-dasharray', 'marker-end', 'cx', 'cy', 'r', 'rx', 'ry', 'transform'], AFTER = 1.5, STILL = 8; // seconds: from the end of the picture to the next stage, and on a stage without one
 
   list(document, '.show').forEach(function (show) {
-    var down = show.classList.contains('down'), axis = down ? 'translateY(' : 'translateX(', key = down ? 'slide' : 'stage'; // a page can have both
+    var down = show.classList.contains('down'), cards = show.classList.contains('cards'), up = down || cards, axis = up ? 'translateY(' : 'translateX(', key = down ? 'slide' : cards ? 'card' : 'stage'; // a page can have all three
+    // The text beside the cards is as wide as the longest line of its heading
+    var head = cards && show.parentNode.querySelector('.idea-head'), title = head && head.querySelector('h2, h1');
+    if (title && window.ResizeObserver) new ResizeObserver(function () { var r = document.createRange(); r.selectNodeContents(title); head.style.setProperty('--head', Math.ceil(r.getBoundingClientRect().width) + 'px'); }).observe(title);
     var box = show.querySelector('.stages'), button = show.querySelector('.redo'), bar = show.querySelector('.nums'), now = 0, on = !calm, secs = 0, spent = 0, rest = 0, seen = false, from = null, film = null, loop = 0, steps = 0, last = 0, drawn = 0, arc = null, told = '';
 
     // ---------- the drawing ----------
@@ -314,7 +366,7 @@
       else if (step) choose(now + Number(step.dataset.step), Number(step.dataset.step));
       else if (n && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); choose(Number(n.dataset.to)); }
     });
-    bar.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' || down && e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || down && e.key === 'ArrowUp' ? -1 : 0; if (!d) return; e.preventDefault(); choose(now + d, d); var b = bar.querySelector('.on'); if (b) b.focus(); });
+    bar.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' || up && e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || up && e.key === 'ArrowUp' ? -1 : 0; if (!d) return; e.preventDefault(); choose(now + d, d); var b = bar.querySelector('.on'); if (b) b.focus(); });
     // a finger that sweeps sideways turns the stage, unless it moves a wide equation
     box.addEventListener('touchstart', function (e) { var q = e.target.closest('.eq'); from = e.touches.length === 1 && !(q && q.scrollWidth > q.clientWidth + 2) ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
     box.addEventListener('touchend', function (e) { if (!from) return; var x = e.changedTouches[0].clientX - from[0], y = e.changedTouches[0].clientY - from[1]; from = null; if (Math.abs(x) > 48 && Math.abs(x) > 1.6 * Math.abs(y)) choose(now + (x < 0 ? 1 : -1), x < 0 ? 1 : -1); }, { passive: true });
@@ -323,7 +375,7 @@
     if (window.ResizeObserver) { var size = new ResizeObserver(tall); list(box, '.stage').forEach(function (s) { size.observe(s); }); }
 
     button.hidden = false; button.textContent = on ? 'Pause' : 'Play';
-    var hash = function () { var s = /^#(stage|slide)-\d+$/.test(location.hash) && box.querySelector(location.hash); return s ? list(box, '.stage').indexOf(s) : -1; };
+    var hash = function () { var s = /^#(stage|slide|card)-\d+$/.test(location.hash) && box.querySelector(location.hash); return s ? list(box, '.stage').indexOf(s) : -1; };
     window.addEventListener('hashchange', function () { if (hash() >= 0) choose(hash()); });
     turn(hash() >= 0 ? hash() : (history.state && history.state[key]) || 0, 0);
     // In sight means: some of the stage is between a fifth and seven tenths of the way down the screen. The browser says when, so until then nothing runs at all.
